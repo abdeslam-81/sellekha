@@ -19,6 +19,9 @@ const OrderSchema = z.object({
   address: z.string().trim().max(300),
   phone: z.string().trim().max(30),
   note: z.string().trim().max(300),
+  service: z.enum(["none", "install_home", "install_workshop"]),
+  mechanic_id: z.union([z.uuid(), z.literal("")]),
+  appointment: z.string().max(20),
   lines: z.array(z.object({ part_id: z.uuid(), qty: z.number().int().positive().max(1000) })).min(1).max(50),
 });
 
@@ -29,12 +32,29 @@ export async function placeOrder(_: OrderState, f: FormData): Promise<OrderState
   if (!buyer.canOrder) return { error: "errExpired" };
   let d: z.infer<typeof OrderSchema>;
   try {
-    d = OrderSchema.parse({ store_id: str(f, "store_id", 60), delivery: str(f, "delivery"), address: str(f, "address", 300), phone: str(f, "phone", 30), note: str(f, "note", 300), lines: JSON.parse(String(f.get("lines") || "[]")) });
+    d = OrderSchema.parse({ store_id: str(f, "store_id", 60), delivery: str(f, "delivery"), address: str(f, "address", 300), phone: str(f, "phone", 30), note: str(f, "note", 300), service: str(f, "service", 20) || "none", mechanic_id: str(f, "mechanic_id", 60), appointment: str(f, "appointment", 20), lines: JSON.parse(String(f.get("lines") || "[]")) });
   } catch { return { error: "invalid", storeId: str(f, "store_id", 60) }; }
   if (!/^[0-9+ ]{6,30}$/.test(d.phone)) return { error: "errPhone", storeId: d.store_id };
-  if (d.delivery === "delivery" && d.address.length < 5) return { error: "errAddress", storeId: d.store_id };
+  // Montage : réservé aux clients particuliers, avec un mécanicien choisi et une date de rendez-vous dans le futur.
+  let appointment: Date | null = null;
+  if (d.service !== "none") {
+    appointment = new Date(d.appointment);
+    if (buyer.user.role !== "client" || !d.mechanic_id || Number.isNaN(appointment.getTime()) || appointment.getTime() < Date.now() || d.delivery !== "delivery") {
+      return { error: "errMech", storeId: d.store_id };
+    }
+  }
+  if (d.delivery === "delivery" && d.service !== "install_workshop" && d.address.length < 5) return { error: "errAddress", storeId: d.store_id };
 
   return tx(async (q): Promise<OrderState> => {
+    let address = d.delivery === "delivery" ? d.address : null;
+    if (d.service !== "none") {
+      const m = (await q.query<{ workshop_address: string | null; workshop_name: string | null; mobile: boolean; full_name: string }>(
+        `SELECT p.workshop_address, p.workshop_name, COALESCE(p.mobile, false) AS mobile, u.full_name
+           FROM users u LEFT JOIN profiles p ON p.user_id = u.id WHERE u.id = $1 AND u.role = 'pro'`, [d.mechanic_id])).rows[0];
+      if (!m || (d.service === "install_home" && !m.mobile)) return { error: "errMech", storeId: d.store_id };
+      // Montage à l'atelier : la pièce est livrée directement chez le mécanicien.
+      if (d.service === "install_workshop") address = [m.workshop_name ?? m.full_name, m.workshop_address].filter(Boolean).join(" · ");
+    }
     const lines: { part_id: string; ref: string; name: string; qty: number; price: number; business_id: string }[] = [];
     for (const l of d.lines) {
       const p = (await q.query<{ ref: string; name: string; price: number | null; qty: number; business_id: string }>(
@@ -49,8 +69,10 @@ export async function placeOrder(_: OrderState, f: FormData): Promise<OrderState
     const now = new Date();
     const number = `C-${String(now.getFullYear()).slice(2)}${String(now.getMonth() + 1).padStart(2, "0")}${String(now.getDate()).padStart(2, "0")}-${randomBytes(3).toString("hex").toUpperCase()}`;
     const o = (await q.query<{ id: string }>(
-      `INSERT INTO orders (number, buyer_id, business_id, store_id, kind, delivery, address, phone, note, total) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10) RETURNING id`,
-      [number, buyer.user.id, lines[0].business_id, d.store_id, buyer.kind, d.delivery, d.delivery === "delivery" ? d.address : null, d.phone, d.note || null, total])).rows[0];
+      `INSERT INTO orders (number, buyer_id, business_id, store_id, kind, delivery, address, phone, note, total, service, mechanic_id, mechanic_status, appointment_at)
+       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14) RETURNING id`,
+      [number, buyer.user.id, lines[0].business_id, d.store_id, buyer.kind, d.delivery, address, d.phone, d.note || null, total,
+        d.service, d.service !== "none" ? d.mechanic_id : null, d.service !== "none" ? "requested" : null, appointment])).rows[0];
     for (const l of lines) {
       await q.query(`INSERT INTO order_lines (order_id, part_id, ref, name, qty, unit_price) VALUES ($1,$2,$3,$4,$5,$6)`, [o.id, l.part_id, l.ref, l.name, l.qty, l.price]);
     }
@@ -121,4 +143,20 @@ export async function updateOrder(f: FormData) {
   });
   revalidatePath(`/${locale}`, "layout");
   redirect(res ? `${back}?err=${res}` : `${back}?ok=saved`);
+}
+
+/** Mécanicien : accepter, refuser ou terminer une demande de montage. */
+export async function mechanicAction(f: FormData) {
+  const locale = loc(f);
+  const { user } = await getBuyer(locale);
+  const back = `/${locale}/pieces/montages`;
+  const id = str(f, "id", 60), act = str(f, "act", 20);
+  const MOVES: Record<string, { from: string; to: string }> = { accept: { from: "requested", to: "accepted" }, decline: { from: "requested", to: "declined" }, done: { from: "accepted", to: "done" } };
+  const m = MOVES[act];
+  if (user.role !== "pro" || !m || !z.uuid().safeParse(id).success) redirect(`${back}?err=1`);
+  const ok = await tx(async (q) => (await q.query(
+    `UPDATE orders SET mechanic_status = $3, updated_at = now() WHERE id = $1 AND mechanic_id = $2 AND mechanic_status = $4 RETURNING id`,
+    [id, user.id, m!.to, m!.from])).rows.length > 0);
+  revalidatePath(`/${locale}`, "layout");
+  redirect(ok ? `${back}?ok=1` : `${back}?err=1`);
 }

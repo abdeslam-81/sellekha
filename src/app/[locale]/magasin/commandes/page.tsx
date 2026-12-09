@@ -3,7 +3,7 @@ import { getDict, isLocale, money, shortDate, tf, type Locale } from "@/lib/i18n
 import { getShop } from "@/lib/shop";
 import { updateOrder } from "@/app/actions/orders";
 
-interface O {
+interface O { service: string; mechanic: string | null; appointment_at: string | null;
   id: string; number: string; status: keyof ReturnType<typeof getDict>["buy"]["status"]; kind: string; delivery: string; address: string | null; phone: string;
   note: string | null; total: number; created_at: string; buyer: string; courier: string | null; courier_phone: string | null; courier_status: "assigned" | "picked_up" | "delivered" | null; lines: { ref: string; name: string; qty: number; unit_price: number }[];
 }
@@ -15,7 +15,7 @@ export default async function StoreOrders({ params, searchParams }: { params: Pr
   const t = getDict(locale);
   const { store } = await getShop(locale);
   const orders = await query<O>(
-    `SELECT o.id, o.number, o.status, o.kind, o.delivery, o.address, o.phone, o.note, o.total, o.created_at,
+    `SELECT o.service, (SELECT full_name FROM users mu WHERE mu.id = o.mechanic_id) AS mechanic, o.appointment_at, o.id, o.number, o.status, o.kind, o.delivery, o.address, o.phone, o.note, o.total, o.created_at,
             COALESCE(u.company, u.full_name) AS buyer, c.full_name AS courier, c.phone AS courier_phone, o.courier_status,
             (SELECT json_agg(json_build_object('ref', l.ref, 'name', l.name, 'qty', l.qty, 'unit_price', l.unit_price)) FROM order_lines l WHERE l.order_id = o.id) AS lines
        FROM orders o JOIN users u ON u.id = o.buyer_id LEFT JOIN users c ON c.id = o.courier_id
@@ -49,6 +49,7 @@ export default async function StoreOrders({ params, searchParams }: { params: Pr
             </div>
             <p style={{ margin: "8px 0" }}><b>{money(o.total, locale)}</b> · {o.delivery === "pickup" ? to.pickup : tf(to.deliver, { x: o.address ?? "" })}</p>
             {o.note && <p className="veh">« {o.note} »</p>}
+              {o.service !== "none" && o.mechanic && o.appointment_at && <p className="veh">{tf(t.service.line, { where: o.service === "install_home" ? t.service.atHome : t.service.atShop, name: o.mechanic, date: shortDate(o.appointment_at, locale) })}</p>}
             {o.delivery === "delivery" && ["accepted", "ready", "delivered"].includes(o.status) && (
               <p className="veh">🛵 {o.courier ? <>{tf(to.courier, { name: o.courier, phone: o.courier_phone ?? "" })}{o.courier_status && <> · <span className="bd in">{t.courier.status[o.courier_status]}</span></>}</> : to.waitingCourier}</p>
             )}

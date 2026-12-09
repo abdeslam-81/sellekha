@@ -1,5 +1,6 @@
 import { getDict, isLocale, tf, type Locale } from "@/lib/i18n";
 import { getBuyer } from "@/lib/buyer";
+import { one } from "@/lib/db";
 import { Logo } from "@/components/Logo";
 import { LangSwitch } from "@/components/LangSwitch";
 import { ShopNav } from "@/components/ShopNav";
@@ -11,12 +12,16 @@ export default async function BuyerLayout({ children, params }: { children: Reac
   const { user, expired, daysLeft } = await getBuyer(locale);
   const t = getDict(locale);
   const base = `/${locale}/pieces`;
-  const items = [
+  const items: { k: string; l: string; s: string; icon?: string; badge?: number }[] = [
     { k: "", l: t.nav.search, s: t.nav.search, icon: "search" },
     { k: "panier", l: t.nav.cart, s: t.nav.cart },
     { k: "commandes", l: t.nav.myOrders, s: t.nav.orders },
     { k: "mecaniciens", l: t.profile.navMechanics, s: t.profile.navMechanicsShort },
   ];
+  if (user.role === "pro") {
+    const r = await one<{ n: number }>(`SELECT count(*)::int AS n FROM orders WHERE mechanic_id = $1 AND mechanic_status = 'requested'`, [user.id]);
+    items.splice(3, 0, { k: "montages", l: t.service.jobsNav, s: t.service.jobsNav, badge: r?.n ?? 0 });
+  }
   return (
     <>
       <style>{`@media(max-width:1099px){body{padding-bottom:76px}}`}</style>

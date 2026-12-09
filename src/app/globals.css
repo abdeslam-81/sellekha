@@ -210,3 +210,26 @@ fieldset.starin legend{font-size:13px;color:var(--mut);font-weight:600;padding:0
 .mcard h3{font-size:18px}
 .rateform{border-top:1px dashed var(--line);margin-top:12px;padding-top:12px}
 .bd{height:max-content}
+/* Recherche client */
+.modes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:12px}
+.modes a{display:flex;align-items:center;justify-content:center;gap:8px;padding:12px 10px;border-radius:12px;border:2px solid var(--line);background:var(--card);text-decoration:none;font-weight:800;text-align:center;transition:border-color .15s,transform .15s}
+.modes a span{font-size:22px}
+.modes a:hover{transform:translateY(-2px)}
+.modes a.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+@media(max-width:560px){.modes a{flex-direction:column;gap:2px;font-size:13px;padding:10px 4px}}
+a.segl{display:inline-flex;align-items:center;padding:0 16px;min-height:42px;font-weight:700;text-decoration:none}
+a.segl.on{background:var(--ink);color:var(--bg)}
+.photo-drop{text-align:center;border:2px dashed var(--y);background:light-dark(#FFFCF0,#1f1c12)}
+.photo-drop .pd-ic{font-size:46px;line-height:1;margin-bottom:6px}
+.ghead{display:flex;justify-content:space-between;align-items:start;gap:10px;flex-wrap:wrap;padding-bottom:10px;border-bottom:2px solid var(--y);margin-bottom:4px}
+/* Choix réception / montage */
+.svc{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:8px;margin:8px 0 12px}
+.svc label{position:relative;display:block;border:2px solid var(--line);border-radius:12px;padding:10px 12px;cursor:pointer;color:var(--ink);font-size:15px;font-weight:800;background:var(--card)}
+.svc label small{display:block;color:var(--mut);font-weight:500;font-size:13px;margin-top:2px}
+.svc input{position:absolute;opacity:0}
+.svc label:has(input:checked){border-color:var(--y);background:light-dark(#FFF8DC,#2a2410);box-shadow:0 0 0 3px rgba(255,196,0,.25)}
+.svc label:has(input:focus-visible){outline:3px solid var(--y)}
+.mechs{display:grid;gap:6px;max-height:260px;overflow-y:auto;margin:6px 0 10px}
+.mechs label{display:flex;align-items:center;gap:10px;border:1.5px solid var(--line);border-radius:12px;padding:8px 10px;cursor:pointer;color:var(--ink);font-size:14px;font-weight:600}
+.mechs label:has(input:checked){border-color:var(--y);background:light-dark(#FFF8DC,#2a2410)}
+.mechs input{width:18px;min-height:18px;accent-color:#16161A}

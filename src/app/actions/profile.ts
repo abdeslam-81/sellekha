@@ -178,12 +178,13 @@ export async function reviewOrder(f: FormData) {
   const id = f.get("order_id");
   const store = int(f, "store_rating");
   const courier = int(f, "courier_rating");
+  const mech = int(f, "mechanic_rating");
   const comment = s(f, "comment", 600);
-  if (!isUuid(id) || (store == null && courier == null) || (store != null && !Stars.safeParse(store).success) || (courier != null && !Stars.safeParse(courier).success)) {
+  if (!isUuid(id) || (store == null && courier == null) || (store != null && !Stars.safeParse(store).success) || (courier != null && !Stars.safeParse(courier).success) || (mech != null && !Stars.safeParse(mech).success)) {
     redirect(`${backTo}?err=rating#o-${String(id).slice(0, 36)}`);
   }
-  const o = await one<{ store_id: string; courier_id: string | null }>(
-    `SELECT store_id, courier_id FROM orders WHERE id = $1 AND buyer_id = $2 AND status = 'delivered'`, [id, user.id]);
+  const o = await one<{ store_id: string; courier_id: string | null; mechanic_id: string | null; mechanic_status: string | null }>(
+    `SELECT store_id, courier_id, mechanic_id, mechanic_status FROM orders WHERE id = $1 AND buyer_id = $2 AND status = 'delivered'`, [id, user.id]);
   if (!o) redirect(`${backTo}?err=rating`);
   await tx(async (q) => {
     if (store != null) {
@@ -197,6 +198,12 @@ export async function reviewOrder(f: FormData) {
         `INSERT INTO reviews (author_id, order_id, user_id, rating, comment) VALUES ($1,$2,$3,$4,$5)
          ON CONFLICT (author_id, order_id, user_id) WHERE order_id IS NOT NULL AND user_id IS NOT NULL DO UPDATE SET rating = $4, comment = $5, created_at = now()`,
         [user.id, id, o!.courier_id, courier, comment]);
+    }
+    if (mech != null && o!.mechanic_id && o!.mechanic_status === "done") {
+      await q.query(
+        `INSERT INTO reviews (author_id, order_id, user_id, rating, comment) VALUES ($1,$2,$3,$4,$5)
+         ON CONFLICT (author_id, order_id, user_id) WHERE order_id IS NOT NULL AND user_id IS NOT NULL DO UPDATE SET rating = $4, comment = $5, created_at = now()`,
+        [user.id, id, o!.mechanic_id, mech, comment]);
     }
   });
   revalidatePath(`/${locale}`, "layout");
