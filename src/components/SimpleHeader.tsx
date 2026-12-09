@@ -2,15 +2,17 @@ import { Logo } from "./Logo";
 import { LangSwitch } from "./LangSwitch";
 import { logout } from "@/app/actions/auth";
 import type { Dict, Locale } from "@/lib/i18n";
+import { SpaceChip, type SpaceKind } from "./Space";
 
 /** En-tête des espaces sans onglets (livreur, profil, profil public). */
-export function SimpleHeader({ locale, t, home, links = [], user }: {
-  locale: Locale; t: Dict; home: string; links?: { href: string; label: string; on?: boolean }[]; user?: { full_name: string } | null;
+export function SimpleHeader({ locale, t, home, links = [], user, space }: {
+  locale: Locale; t: Dict; home: string; links?: { href: string; label: string; on?: boolean }[]; user?: { full_name: string } | null; space?: SpaceKind;
 }) {
   return (
     <header className="app">
       <div className="hd">
         <Logo href={home} />
+        {space && <SpaceChip space={space} label={t.ident[space].name} />}
         <nav className="tabs" style={{ position: "static", background: "none", border: 0, padding: 0 }}>
           {links.map((x) => <a key={x.href} href={x.href} className={x.on ? "on" : ""} style={{ flexDirection: "row", fontSize: 14 }}>{x.label}</a>)}
         </nav>

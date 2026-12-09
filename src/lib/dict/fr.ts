@@ -233,4 +233,10 @@ export const fr = {
     name: "Nom du magasin", wilaya: "Wilaya", commune: "Commune", phone: "Téléphone",
     free: "La gestion de magasin Sellekha est gratuite, quel que soit le nombre de magasins.", errName: "Nom obligatoire.",
   },
-};
+  ident: {
+    hello: "Salut {name}",
+    client: { name: "Espace client", tag: "Ton garage perso : trouve la bonne pièce, au bon prix, livrée ou montée chez ton mécanicien." },
+    pro: { name: "Atelier mécanicien", tag: "Prix pro, stock en direct et demandes de montage de tes clients, au même endroit." },
+    magasin: { name: "Gestion magasin", tag: "Stock, caisse, commandes et fournisseurs : le tableau de bord de ta boutique." },
+    livreur: { name: "Espace livreur", tag: "Prends une course près de toi, récupère au magasin, livre au client. Simple." },
+  },};

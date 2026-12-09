@@ -5,6 +5,7 @@ import { Logo } from "@/components/Logo";
 import { LangSwitch } from "@/components/LangSwitch";
 import { ShopNav } from "@/components/ShopNav";
 import { logout } from "@/app/actions/auth";
+import { SpaceBand, SpaceChip } from "@/components/Space";
 
 export default async function BuyerLayout({ children, params }: { children: React.ReactNode; params: Promise<{ locale: string }> }) {
   const { locale: l } = await params;
@@ -22,12 +23,14 @@ export default async function BuyerLayout({ children, params }: { children: Reac
     const r = await one<{ n: number }>(`SELECT count(*)::int AS n FROM orders WHERE mechanic_id = $1 AND mechanic_status = 'requested'`, [user.id]);
     items.splice(3, 0, { k: "montages", l: t.service.jobsNav, s: t.service.jobsNav, badge: r?.n ?? 0 });
   }
+  const space = user.role === "pro" ? "pro" : "client";
   return (
-    <>
+    <div className="space" data-space={space}>
       <style>{`@media(max-width:1099px){body{padding-bottom:76px}}`}</style>
       <header className="app">
         <div className="hd">
           <Logo href={base} />
+          <SpaceChip space={space} label={t.ident[space].name} />
           <ShopNav base={base} items={items} />
           <div className="end">
             {user.role === "pro"
@@ -43,7 +46,8 @@ export default async function BuyerLayout({ children, params }: { children: Reac
       </header>
       {expired && <div className="banner">{t.buy.expired}</div>}
       {!expired && daysLeft != null && daysLeft <= 30 && <div className="banner">{tf(t.buy.trialLeft, { n: daysLeft })}</div>}
+      <SpaceBand space={space} base={base} hello={tf(t.ident.hello, { name: user.full_name.split(" ")[0] })} name={t.ident[space].name} tag={t.ident[space].tag} />
       <main>{children}</main>
-    </>
+    </div>
   );
 }

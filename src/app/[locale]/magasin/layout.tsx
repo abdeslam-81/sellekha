@@ -6,11 +6,13 @@ import { LangSwitch } from "@/components/LangSwitch";
 import { ShopNav, StoreSelect } from "@/components/ShopNav";
 import { logout } from "@/app/actions/auth";
 import { switchStore } from "@/app/actions/shop";
+import { SpaceBand, SpaceChip } from "@/components/Space";
+import { tf } from "@/lib/i18n";
 
 export default async function ShopLayout({ children, params }: { children: React.ReactNode; params: Promise<{ locale: string }> }) {
   const { locale: l } = await params;
   const locale: Locale = isLocale(l) ? l : "fr";
-  const { stores, store } = await getShop(locale);
+  const { user, stores, store } = await getShop(locale);
   const pending = await one<{ n: number }>(`SELECT count(*)::int AS n FROM orders WHERE store_id = $1 AND status = 'pending'`, [store.id]);
   const t = getDict(locale);
   const base = `/${locale}/magasin`;
@@ -24,11 +26,12 @@ export default async function ShopLayout({ children, params }: { children: React
     { k: "magasins", l: t.nav.stores, s: t.nav.stores },
   ];
   return (
-    <>
+    <div className="space" data-space="magasin">
       <style>{`body{padding-bottom:0}@media(max-width:1099px){body{padding-bottom:76px}}`}</style>
       <header className="app">
         <div className="hd">
           <Logo href={base} />
+          <SpaceChip space="magasin" label={t.ident.magasin.name} />
           <ShopNav base={base} items={items} />
           <div className="end">
             <StoreSelect stores={stores} current={store.id} label={t.common.store} action={switchStore} locale={locale} />
@@ -40,7 +43,8 @@ export default async function ShopLayout({ children, params }: { children: React
           </div>
         </div>
       </header>
+      <SpaceBand space="magasin" base={base} hello={tf(t.ident.hello, { name: user.full_name.split(" ")[0] })} name={`${t.ident.magasin.name} · ${store.name}`} tag={t.ident.magasin.tag} />
       <main>{children}</main>
-    </>
+    </div>
   );
 }

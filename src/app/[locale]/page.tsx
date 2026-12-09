@@ -13,11 +13,11 @@ const PARTS = ["Bosch", "Valeo", "MANN-FILTER", "NRF", "Nissens", "Mando", "Filt
 
 // Pièces flottantes de la scène principale : [type, classe de position, profondeur de parallaxe]
 const FLOAT: [PartKind, string, number][] = [
-  ["piston", "f1", 26], ["plug", "f2", 40], ["gear", "f3", 18], ["filter", "f4", 32], ["turbo", "f5", 22],
+  ["battery", "f1", 26], ["plug", "f2", 40], ["turbo", "f3", 18], ["filter", "f4", 32],
 ];
 // Pièces de l'histoire : elles arrivent de loin et s'assemblent autour du disque. [type, départ x, départ y, rotation]
 const ASSEMBLE: [PartKind, number, number, number][] = [
-  ["piston", -70, -55, -160], ["plug", 65, -70, 220], ["gear", 80, 20, 300], ["filter", 40, 75, -200], ["turbo", -55, 70, 140], ["gear", -85, 5, -260],
+  ["battery", -70, -55, -160], ["plug", 65, -70, 220], ["turbo", 80, 20, 300], ["filter", 40, 75, -200], ["plug", -55, 70, 140], ["battery", -85, 5, -260],
 ];
 
 // Avant le premier affichage : l'écran d'entrée ne joue qu'une fois par visite.
@@ -51,7 +51,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
   const t = getDict(locale);
   const h = t.home;
   const roles = ["magasin", "pro", "client", "livreur"] as const;
-  const roleArt: Record<(typeof roles)[number], PartKind> = { magasin: "filter", pro: "gear", client: "disc", livreur: "turbo" };
+  const roleArt: Record<(typeof roles)[number], PartKind> = { magasin: "filter", pro: "turbo", client: "disc", livreur: "battery" };
   const words = h.manifesto.split(" ");
   const counters = h.counters as unknown as [number, string][];
 
@@ -85,7 +85,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
         </div>
         <div className="stage" aria-hidden="true">
           <div className="halo" />
-          <div className="disc-wrap" style={{ ["--d" as string]: 10 }}><PartArt kind="disc" className="hero-disc" spin /></div>
+          <div className="disc-wrap" style={{ ["--d" as string]: 10 }}><PartArt kind="disc" className="hero-disc" /></div>
           {FLOAT.map(([k, c, d]) => (
             <div key={k} className={`float ${c}`} style={{ ["--d" as string]: d }}><PartArt kind={k} /></div>
           ))}
@@ -170,12 +170,13 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
       </section>
 
       <section className="cta2 rv">
-        <PartArt kind="gear" className="cta-gear" spin uid="c" />
+        <PartArt kind="turbo" className="cta-gear" uid="c" />
         <h2>{h.ctaTitle}</h2>
         <p>{h.ctaSub}</p>
         <a className="btn y big glow" href={`/${locale}/inscription?role=magasin`}>{h.register}<span className="arrow" aria-hidden="true">→</span></a>
         <p className="note">{h.free}</p>
       </section>
+      <p className="credits"><a href="/parts/CREDITS.md">Photos : Wikimedia Commons (CC BY / CC BY-SA)</a></p>
     </div>
   );
 }

@@ -3,6 +3,7 @@ import { spaceAccess } from "@/lib/buyer";
 import { one, query } from "@/lib/db";
 import { getDict, isLocale, money, shortDate, tf, type Locale } from "@/lib/i18n";
 import { SimpleHeader } from "@/components/SimpleHeader";
+import { SpaceBand } from "@/components/Space";
 import { Avatar, Stars } from "@/components/Stars";
 import { getProfile, userRating } from "@/lib/profile";
 import { courierAction } from "@/app/actions/courier";
@@ -67,11 +68,12 @@ export default async function Runs({ params, searchParams }: { params: Promise<{
   );
 
   return (
-    <>
-      <SimpleHeader locale={locale} t={t} home={`/${locale}/livraisons`} user={user}
+    <div className="space" data-space="livreur">
+      <SimpleHeader locale={locale} t={t} home={`/${locale}/livraisons`} user={user} space="livreur"
         links={[{ href: `/${locale}/livraisons`, label: c.nav, on: true }, { href: `/${locale}/profil`, label: t.profile.nav }]} />
       {access.expired && <div className="banner">{t.buy.expired}</div>}
       {!access.expired && access.daysLeft != null && access.daysLeft <= 30 && <div className="banner">{tf(t.buy.trialLeft, { n: access.daysLeft })}</div>}
+      <SpaceBand space="livreur" base={`/${locale}/livraisons`} hello={tf(t.ident.hello, { name: user.full_name.split(" ")[0] })} name={t.ident.livreur.name} tag={t.ident.livreur.tag} />
       <main>
         {sp.ok && <p className="okmsg" role="status">{c.ok}</p>}
         {sp.err && <p className="alert" role="alert">{sp.err === "taken" ? c.taken : sp.err === "expired" ? t.buy.errExpired : t.common.invalid}</p>}
@@ -100,6 +102,6 @@ export default async function Runs({ params, searchParams }: { params: Promise<{
           {!open.length && <p className="empty">{c.none}</p>}
         </div>
       </main>
-    </>
+    </div>
   );
 }

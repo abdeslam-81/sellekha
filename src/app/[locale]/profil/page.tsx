@@ -29,8 +29,8 @@ export default async function EditProfile({ params, searchParams }: { params: Pr
   );
 
   return (
-    <>
-      <SimpleHeader locale={locale} t={t} home={home} user={user}
+    <div className="space" data-space={courier ? "livreur" : "pro"}>
+      <SimpleHeader locale={locale} t={t} home={home} user={user} space={courier ? "livreur" : "pro"}
         links={[{ href: home, label: courier ? t.courier.nav : t.nav.search }, { href: `/${locale}/profil`, label: P.nav, on: true }]} />
       <main style={{ maxWidth: 900 }}>
         {sp.welcome && <p className="okmsg">{P.welcome}</p>}
@@ -192,6 +192,6 @@ export default async function EditProfile({ params, searchParams }: { params: Pr
           <p className="veh" style={{ margin: "6px 0 0" }}>{P.photosHint}</p>
         </section>
       </main>
-    </>
+    </div>
   );
 }

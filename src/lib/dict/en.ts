@@ -235,4 +235,10 @@ export const en: typeof fr = {
     name: "Store name", wilaya: "Wilaya", commune: "Commune", phone: "Phone",
     free: "Sellekha store management is free, whatever the number of stores.", errName: "Name is required.",
   },
-};
+  ident: {
+    hello: "Hi {name}",
+    client: { name: "Client space", tag: "Your own garage: find the right part at the right price, delivered or fitted by your mechanic." },
+    pro: { name: "Mechanic workshop", tag: "Pro prices, live stock and fitting requests from your customers, all in one place." },
+    magasin: { name: "Store management", tag: "Stock, till, orders and suppliers: your shop's control room." },
+    livreur: { name: "Courier space", tag: "Grab a run near you, pick up at the store, deliver to the customer. Simple." },
+  },};

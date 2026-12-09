@@ -278,3 +278,51 @@ input:focus,select:focus,textarea:focus{box-shadow:0 0 0 4px rgba(255,196,0,.25)
   ::view-transition-old(.sk-page),::view-transition-new(.sk-page){animation:none}
   *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 }
+/* ===== Identité de chaque espace =====
+   Le jaune Sellekha reste la marque (logo, accueil). Dans chaque espace, l'accent (--y) prend la couleur du rôle,
+   avec une ambiance propre : magasin = grille de gestion, client = chaleur arrondie, mécanicien = bandes d'atelier,
+   livreur = route en mouvement. */
+.space{--acc-rgb:255,196,0;--rad:14px}
+.space[data-space=magasin]{--y:#FFC400;--acc-rgb:255,196,0;--rad:10px}
+.space[data-space=client]{--y:#FF8A3D;--acc-rgb:255,138,61;--rad:20px}
+.space[data-space=pro]{--y:#4DA3FF;--acc-rgb:77,163,255;--rad:12px}
+.space[data-space=livreur]{--y:#2BD67B;--acc-rgb:43,214,123;--rad:16px}
+.space .card,.space .mcard,.space .offer{border-radius:var(--rad)}
+.space header.app{box-shadow:inset 0 -3px 0 var(--y)}
+.space a.card:hover,.space .mcard:hover,.space .offer:hover{border-color:color-mix(in srgb,var(--y) 60%,var(--line))}
+.space .btn.y:hover{box-shadow:0 10px 30px -10px rgba(var(--acc-rgb),.8)}
+.space input:focus,.space select:focus,.space textarea:focus{outline-color:var(--y)}
+
+.schip{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;font:700 12px/1 var(--title,inherit);letter-spacing:.02em;
+  color:var(--y);background:rgba(var(--acc-rgb),.12);border:1px solid rgba(var(--acc-rgb),.45);white-space:nowrap}
+@media(max-width:720px){.schip span{display:none}.schip{padding:5px}}
+
+.sband{position:relative;overflow:hidden;background:#16161A;color:#F7F5F0;border-bottom:1px solid rgba(var(--acc-rgb),.35);isolation:isolate}
+.sband::before{content:"";position:absolute;inset:0;z-index:-1;opacity:.5}
+.sband::after{content:"";position:absolute;inset-inline-end:-10%;top:-60%;width:60%;height:220%;z-index:-1;
+  background:radial-gradient(closest-side,rgba(var(--acc-rgb),.35),transparent 70%);animation:sbGlow 7s ease-in-out infinite alternate}
+@keyframes sbGlow{to{transform:translate(-8%,6%) scale(1.1)}}
+.sband-in{max-width:1320px;margin:0 auto;padding:26px max(4vw,16px) 22px;display:flex;align-items:center;gap:24px;min-height:150px}
+.sband-txt{flex:1;min-width:0}
+.sband-kick{display:inline-flex;align-items:center;gap:8px;color:var(--y);font:800 13px/1 var(--title,inherit);text-transform:uppercase;letter-spacing:.08em}
+.sband-h{font:900 clamp(28px,4vw,44px)/1.05 var(--title,inherit);margin:10px 0 8px;animation:fxRise .7s cubic-bezier(.2,.8,.2,1) both}
+.sband p:not(.sband-h){margin:0;color:#cfccc4;max-width:60ch;animation:fxRise .7s .1s cubic-bezier(.2,.8,.2,1) both}
+.sband-art{width:clamp(110px,16vw,190px);aspect-ratio:1;flex:none;filter:drop-shadow(0 18px 24px rgba(0,0,0,.6)) drop-shadow(0 0 30px rgba(var(--acc-rgb),.35));animation:sbFloat 6s ease-in-out infinite}
+.sband-art svg{width:100%;height:100%;display:block}
+@keyframes sbFloat{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-8px) rotate(4deg)}}
+/* Ambiances */
+.space[data-space=magasin] .sband::before{background-image:linear-gradient(rgba(var(--acc-rgb),.16) 1px,transparent 1px),linear-gradient(90deg,rgba(var(--acc-rgb),.16) 1px,transparent 1px);background-size:28px 28px;
+  -webkit-mask-image:linear-gradient(90deg,transparent,#000 60%);mask-image:linear-gradient(90deg,transparent,#000 60%)}
+.space[data-space=client] .sband::before{background:radial-gradient(circle at 15% 120%,rgba(var(--acc-rgb),.35),transparent 45%),radial-gradient(rgba(255,255,255,.08) 1.5px,transparent 1.6px) 0 0/22px 22px}
+.space[data-space=pro] .sband::before{background:repeating-linear-gradient(-45deg,rgba(var(--acc-rgb),.14) 0 14px,transparent 14px 28px);
+  -webkit-mask-image:linear-gradient(90deg,#000,transparent 55%);mask-image:linear-gradient(90deg,#000,transparent 55%)}
+.space[data-space=livreur] .sband::before{background:radial-gradient(circle at 85% 50%,rgba(var(--acc-rgb),.22),transparent 50%)}
+.sband-road{position:absolute;left:0;right:0;bottom:10px;height:4px;opacity:.7;
+  background:repeating-linear-gradient(90deg,var(--y) 0 34px,transparent 34px 60px);background-size:60px 4px;animation:sbRoad 1.2s linear infinite}
+[dir=rtl] .sband-road{animation-direction:reverse}
+@keyframes sbRoad{to{background-position:60px 0}}
+@media(max-width:600px){.sband-in{padding:18px 16px;gap:12px;min-height:0}.sband-art{width:92px}}
+@media(prefers-reduced-motion:reduce){.sband::after,.sband-art,.sband-road,.sband-h,.sband p{animation:none!important}}
+.credits{text-align:center;font-size:12px;opacity:.55;margin:18px 0 26px}
+.credits a{color:inherit}
+header.app nav.tabs a{white-space:nowrap}
