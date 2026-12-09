@@ -1,5 +1,5 @@
 import { redirect } from "next/navigation";
-import { getUser } from "@/lib/auth";
+import { getUser, homePath } from "@/lib/auth";
 import { getDict, isLocale, type Locale } from "@/lib/i18n";
 import { LangSwitch } from "@/components/LangSwitch";
 import { PartArt, type PartKind } from "@/components/home/Parts";
@@ -38,7 +38,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
   const { locale: l } = await params;
   const locale: Locale = isLocale(l) ? l : "fr";
   const user = await getUser();
-  if (user) redirect(user.role === "magasin" || user.role === "admin" ? `/${locale}/magasin` : `/${locale}/espace`);
+  if (user) redirect(homePath(locale, user.role));
   const t = getDict(locale);
   const h = t.home;
   const roles = ["magasin", "pro", "client", "livreur"] as const;

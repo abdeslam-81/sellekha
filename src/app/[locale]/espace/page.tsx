@@ -1,5 +1,5 @@
 import { redirect } from "next/navigation";
-import { requireUser } from "@/lib/auth";
+import { homePath, requireUser } from "@/lib/auth";
 import { one } from "@/lib/db";
 import { getDict, isLocale, tf, type Locale } from "@/lib/i18n";
 import { PublicHeader } from "@/components/PublicHeader";
@@ -9,7 +9,7 @@ export default async function Space({ params }: { params: Promise<{ locale: stri
   const { locale: l } = await params;
   const locale: Locale = isLocale(l) ? l : "fr";
   const user = await requireUser(locale);
-  if (user.role === "magasin") redirect(`/${locale}/magasin`);
+  if (user.role !== "livreur" && user.role !== "admin") redirect(homePath(locale, user.role));
   const t = getDict(locale);
   const sub = await one<{ trial_ends_at: string | null }>(`SELECT trial_ends_at FROM subscriptions WHERE user_id = $1 AND space = $2`, [user.id, user.role]);
   const role = user.role === "admin" ? "admin" : user.role;

@@ -1,5 +1,6 @@
 import { getDict, isLocale, type Locale } from "@/lib/i18n";
 import { getShop } from "@/lib/shop";
+import { one } from "@/lib/db";
 import { Logo } from "@/components/Logo";
 import { LangSwitch } from "@/components/LangSwitch";
 import { ShopNav, StoreSelect } from "@/components/ShopNav";
@@ -10,12 +11,14 @@ export default async function ShopLayout({ children, params }: { children: React
   const { locale: l } = await params;
   const locale: Locale = isLocale(l) ? l : "fr";
   const { stores, store } = await getShop(locale);
+  const pending = await one<{ n: number }>(`SELECT count(*)::int AS n FROM orders WHERE store_id = $1 AND status = 'pending'`, [store.id]);
   const t = getDict(locale);
   const base = `/${locale}/magasin`;
   const items = [
     { k: "", l: t.nav.dashboard, s: t.nav.dashboard },
     { k: "stock", l: t.nav.stock, s: t.nav.stock },
     { k: "caisse", l: t.nav.pos, s: t.nav.pos },
+    { k: "commandes", l: t.nav.orders, s: t.nav.ordersShort, badge: pending?.n ?? 0 },
     { k: "mouvements", l: t.nav.movements, s: t.nav.movementsShort },
     { k: "fournisseurs", l: t.nav.suppliers, s: t.nav.suppliersShort },
     { k: "magasins", l: t.nav.stores, s: t.nav.stores },

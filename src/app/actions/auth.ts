@@ -1,7 +1,7 @@
 "use server";
 import { redirect } from "next/navigation";
 import { z } from "zod";
-import { clearAttempts, createSession, destroySession, hashPassword, tooManyAttempts, verifyPassword } from "@/lib/auth";
+import { homePath, clearAttempts, createSession, destroySession, hashPassword, tooManyAttempts, verifyPassword } from "@/lib/auth";
 import { one, tx } from "@/lib/db";
 import { getDict, isLocale, type Locale } from "@/lib/i18n";
 
@@ -12,7 +12,7 @@ const loc = (f: FormData): Locale => { const l = f.get("locale"); return isLocal
 let dummyHash: Promise<string> | undefined;
 const getDummyHash = () => (dummyHash ??= hashPassword("sellekha-dummy-password"));
 
-const homeFor = (locale: Locale, role: string) => (role === "magasin" || role === "admin" ? `/${locale}/magasin` : `/${locale}/espace`);
+const homeFor = homePath;
 
 export async function login(_: FormState, f: FormData): Promise<FormState> {
   const locale = loc(f);
@@ -37,12 +37,13 @@ const RegisterSchema = z.object({
   business_name: z.string().trim().max(120).optional(),
   sales_mode: z.enum(["b2c", "b2b", "both"]).optional(),
   wilaya: z.string().trim().max(60).optional(),
+  company: z.string().trim().max(120).optional(),
 });
 
 export async function register(_: FormState, f: FormData): Promise<FormState> {
   const locale = loc(f);
   const t = getDict(locale);
-  const raw = Object.fromEntries(["full_name", "email", "phone", "password", "role", "business_name", "sales_mode", "wilaya"].map((k) => [k, String(f.get(k) ?? "")]));
+  const raw = Object.fromEntries(["full_name", "email", "phone", "password", "role", "business_name", "sales_mode", "wilaya", "company"].map((k) => [k, String(f.get(k) ?? "")]));
   const fields = { ...raw, password: "" };
   const parsed = RegisterSchema.safeParse({ ...raw, sales_mode: raw.sales_mode || undefined });
   if (!parsed.success) return { error: t.common.invalid, fields };
@@ -53,8 +54,8 @@ export async function register(_: FormState, f: FormData): Promise<FormState> {
   const hash = await hashPassword(d.password);
   const userId = await tx(async (q) => {
     const u = (await q.query<{ id: string }>(
-      `INSERT INTO users (email, phone, full_name, password_hash, role, locale) VALUES ($1,$2,$3,$4,$5,$6) RETURNING id`,
-      [d.email, d.phone || null, d.full_name, hash, d.role, locale])).rows[0];
+      `INSERT INTO users (email, phone, full_name, password_hash, role, locale, company, wilaya) VALUES ($1,$2,$3,$4,$5,$6,$7,$8) RETURNING id`,
+      [d.email, d.phone || null, d.full_name, hash, d.role, locale, d.role === "pro" ? d.company || null : null, d.wilaya || null])).rows[0];
     if (d.role === "magasin") {
       // Gestion de magasin : gratuite, sans limite de durée.
       await q.query(`INSERT INTO subscriptions (user_id, space, status) VALUES ($1, 'magasin', 'free')`, [u.id]);

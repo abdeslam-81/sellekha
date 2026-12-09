@@ -61,11 +61,15 @@ export async function getUser(): Promise<User | null> {
   return u ?? null;
 }
 
+/** Page d'accueil de chaque rôle après connexion. */
+export const homePath = (locale: Locale, role: string) =>
+  role === "magasin" || role === "admin" ? `/${locale}/magasin` : role === "pro" || role === "client" ? `/${locale}/pieces` : `/${locale}/espace`;
+
 /** Bloque l'accès si l'utilisateur n'est pas connecté ou n'a pas le bon rôle. */
 export async function requireUser(locale: Locale, roles?: Role[]): Promise<User> {
   const u = await getUser();
   if (!u) redirect(`/${locale}/connexion`);
-  if (roles && !roles.includes(u.role) && u.role !== "admin") redirect(`/${locale}/espace`);
+  if (roles && !roles.includes(u.role) && u.role !== "admin") redirect(homePath(locale, u.role));
   return u;
 }
 

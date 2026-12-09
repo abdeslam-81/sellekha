@@ -8,17 +8,21 @@ const ICON: Record<string, string> = {
   mouvements: "M7 4v16M3 8l4-4 4 4M17 20V4M13 16l4 4 4-4",
   fournisseurs: "M3 7h11v9H3zM14 10h4l3 3v3h-7M7 19a2 2 0 1 0 0-.1M17 19a2 2 0 1 0 0-.1",
   magasins: "M4 10V20h16V10M3 10l2-6h14l2 6zM9 20v-6h6v6",
+  commandes: "M9 4h6v3H9zM6 5H4v16h16V5h-2M8 12h8M8 16h5",
+  search: "M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM21 21l-5-5",
+  panier: "M3 4h3l2 11h11l2-8H7M10 20a1 1 0 1 0 0-.1M18 20a1 1 0 1 0 0-.1",
 };
 
-export function ShopNav({ base, items }: { base: string; items: { k: string; l: string; s: string }[] }) {
+export function ShopNav({ base, items }: { base: string; items: { k: string; l: string; s: string; icon?: string; badge?: number }[] }) {
   const path = usePathname() || "";
   const cur = path.slice(base.length).split("/")[1] ?? "";
   return (
     <nav className="tabs">
-      {items.map(({ k, l, s }) => (
+      {items.map(({ k, l, s, icon, badge }) => (
         <a key={k} href={k ? `${base}/${k}` : base} className={cur === k ? "on" : ""} aria-label={l} aria-current={cur === k ? "page" : undefined}>
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" strokeLinecap="round"><path d={ICON[k]} /></svg>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" strokeLinecap="round"><path d={ICON[icon ?? k]} /></svg>
           <span className="l">{l}</span><span className="s">{s}</span>
+          {!!badge && <span className="nbadge">{badge}</span>}
         </a>
       ))}
     </nav>

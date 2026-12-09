@@ -49,6 +49,9 @@ export function RegisterForm({ locale, t, initialRole }: { locale: Locale; t: Di
             </label>
           </>
         )}
+        {role === "pro" && (
+          <label className="full">{t.auth.garageName}<input name="company" maxLength={120} defaultValue={f.company} /></label>
+        )}
         <label>{t.auth.wilaya}
           <select name="wilaya" defaultValue={f.wilaya || ""}>
             <option value="">—</option>

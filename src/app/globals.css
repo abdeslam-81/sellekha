@@ -33,6 +33,13 @@ nav.tabs{display:flex;gap:2px}
 nav.tabs a{color:#cfccc4;text-decoration:none;padding:8px 12px;border-radius:8px;font-weight:600;font-size:15px;display:flex;align-items:center;gap:6px}
 nav.tabs a.on{background:var(--y);color:#16161A}
 nav.tabs svg{width:20px;height:20px;flex:none}
+nav.tabs a{position:relative}
+.nbadge{position:absolute;top:2px;inset-inline-end:2px;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:#E5484D;color:#fff;font:700 11px/18px var(--text);text-align:center}
+.offer{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 14px;padding:12px 0;border-bottom:1px solid var(--line);align-items:center}
+.offer:last-child{border:0}
+.offer .price{font:800 20px var(--title);white-space:nowrap}
+.storeline{font-size:13px;color:var(--mut)}
+.steps{display:flex;gap:6px;flex-wrap:wrap}
 main{max-width:1240px;margin:auto;padding:22px max(3vw,14px) 30px}
 .top{display:flex;flex-wrap:wrap;align-items:end;gap:12px;justify-content:space-between;margin-bottom:18px}
 .sub{color:var(--mut);margin:6px 0 0}

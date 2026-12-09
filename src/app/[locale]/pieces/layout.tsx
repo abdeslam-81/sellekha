@@ -1,0 +1,41 @@
+import { getDict, isLocale, tf, type Locale } from "@/lib/i18n";
+import { getBuyer } from "@/lib/buyer";
+import { Logo } from "@/components/Logo";
+import { LangSwitch } from "@/components/LangSwitch";
+import { ShopNav } from "@/components/ShopNav";
+import { logout } from "@/app/actions/auth";
+
+export default async function BuyerLayout({ children, params }: { children: React.ReactNode; params: Promise<{ locale: string }> }) {
+  const { locale: l } = await params;
+  const locale: Locale = isLocale(l) ? l : "fr";
+  const { user, canOrder, daysLeft } = await getBuyer(locale);
+  const t = getDict(locale);
+  const base = `/${locale}/pieces`;
+  const items = [
+    { k: "", l: t.nav.search, s: t.nav.search, icon: "search" },
+    { k: "panier", l: t.nav.cart, s: t.nav.cart },
+    { k: "commandes", l: t.nav.myOrders, s: t.nav.orders },
+  ];
+  return (
+    <>
+      <style>{`@media(max-width:1099px){body{padding-bottom:76px}}`}</style>
+      <header className="app">
+        <div className="hd">
+          <Logo href={base} />
+          <ShopNav base={base} items={items} />
+          <div className="end">
+            <span className="uname" style={{ fontSize: 14, color: "#cfccc4" }}>{user.full_name} · {t.roles[user.role]}</span>
+            <LangSwitch locale={locale} label={t.common.language} />
+            <form action={logout}>
+              <input type="hidden" name="locale" value={locale} />
+              <button className="btn s" title={t.common.logout} aria-label={t.common.logout}>⎋</button>
+            </form>
+          </div>
+        </div>
+      </header>
+      {!canOrder && <div className="banner">{t.buy.expired}</div>}
+      {canOrder && daysLeft != null && daysLeft <= 30 && <div className="banner">{tf(t.buy.trialLeft, { n: daysLeft })}</div>}
+      <main>{children}</main>
+    </>
+  );
+}
