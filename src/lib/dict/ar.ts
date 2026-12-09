@@ -76,10 +76,20 @@ export const ar: typeof fr = {
     errStock: "المخزون غير كافٍ لـ {ref} عند هذا المحل.", errAddress: "اكتب عنوان التوصيل.", errPhone: "اكتب رقم هاتفك.",
     errGone: "قطعة لم تعد متوفرة.", errExpired: "انتهت التجربة: لا يمكن الطلب حاليًا.",
   },
+  courier: {
+    nav: "الطلبات", navMine: "طلباتي",
+    title: "طلبات التوصيل المتاحة", sub: "طلبيات قبلتها المحلات، للتوصيل إلى الورشات والزبائن.",
+    mine: "طلباتي", none: "لا توجد طلبات توصيل حاليًا.", noneMine: "ليس لديك طلب جارٍ.",
+    take: "أخذ الطلب", pickedUp: "استلمت الطلبية", delivered: "سُلّمت للزبون",
+    pickupAt: "الاستلام من {store}", deliverTo: "التوصيل إلى {buyer}", items: "{n} قطعة · {total} للتحصيل",
+    taken: "هذا الطلب أخذه موصّل آخر.", ok: "تم.",
+    status: { assigned: "للاستلام", picked_up: "في الطريق", delivered: "مُسلَّمة" },
+  },
   orders: {
     title: "الطلبيات الواردة", sub: "طلبيات الميكانيكيين والزبائن لـ {store}.", empty: "لا توجد طلبيات.",
     accept: "قبول", refuse: "رفض", ready: "جاهزة", delivered: "تم التسليم", buyer: "الزبون",
     errStock: "المخزون غير كافٍ للقبول: {ref}.", pending: "{n} في الانتظار", pickup: "استلام من المحل", deliver: "توصيل: {x}",
+    courier: "الموصّل: {name} · {phone}", waitingCourier: "في انتظار موصّل",
   },
   dash: {
     outTitle: "{n} قطعة نفدت · {store}", okTitle: "المخزون في الحالة الجيدة · {store}",

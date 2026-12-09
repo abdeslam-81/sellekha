@@ -4,7 +4,7 @@ import { getDict, isLocale, money, shortDate, tf, type Locale } from "@/lib/i18n
 import { cancelOrder } from "@/app/actions/orders";
 
 type Status = "pending" | "accepted" | "ready" | "delivered" | "refused" | "cancelled";
-interface O { id: string; number: string; status: Status; delivery: string; total: number; created_at: string; store: string; wilaya: string | null; phone: string | null; lines: { ref: string; name: string; qty: number }[] }
+interface O { id: string; number: string; status: Status; delivery: string; total: number; created_at: string; store: string; wilaya: string | null; phone: string | null; courier: string | null; courier_phone: string | null; courier_status: "assigned" | "picked_up" | "delivered" | null; lines: { ref: string; name: string; qty: number }[] }
 const TONE: Record<Status, string> = { pending: "low", accepted: "in", ready: "in", delivered: "ok", refused: "out", cancelled: "out" };
 const STEPS: Status[] = ["pending", "accepted", "ready", "delivered"];
 
@@ -16,8 +16,9 @@ export default async function MyOrders({ params, searchParams }: { params: Promi
   const { user } = await getBuyer(locale);
   const orders = await query<O>(
     `SELECT o.id, o.number, o.status, o.delivery, o.total, o.created_at, st.name AS store, st.wilaya, st.phone,
+            c.full_name AS courier, c.phone AS courier_phone, o.courier_status,
             (SELECT json_agg(json_build_object('ref', l.ref, 'name', l.name, 'qty', l.qty)) FROM order_lines l WHERE l.order_id = o.id) AS lines
-       FROM orders o JOIN stores st ON st.id = o.store_id WHERE o.buyer_id = $1 ORDER BY o.created_at DESC LIMIT 100`, [user.id]);
+       FROM orders o JOIN stores st ON st.id = o.store_id LEFT JOIN users c ON c.id = o.courier_id WHERE o.buyer_id = $1 ORDER BY o.created_at DESC LIMIT 100`, [user.id]);
   const b = t.buy;
   return (
     <>
@@ -39,6 +40,9 @@ export default async function MyOrders({ params, searchParams }: { params: Promi
                 <div className="steps" style={{ margin: "12px 0" }}>
                   {STEPS.map((s, i) => <span key={s} className={`bd ${i <= step ? "ok" : ""}`} style={i > step ? { border: "1px solid var(--line)", color: "var(--mut)" } : undefined}>{b.status[s]}</span>)}
                 </div>
+              )}
+              {o.courier && (
+                <p className="veh">🛵 {tf(t.orders.courier, { name: o.courier, phone: o.courier_phone ?? "" })}{o.courier_status && <> · <span className="bd in">{t.courier.status[o.courier_status]}</span></>}</p>
               )}
               <div className="list">
                 {o.lines.map((x) => <div key={x.ref}><span>{x.qty} × {x.name}</span><span className="ref">{x.ref}</span></div>)}

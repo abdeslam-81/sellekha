@@ -8,6 +8,12 @@ export interface Buyer { user: User; kind: "B2B" | "B2C"; canOrder: boolean; day
 /** Acheteur : mécanicien (prix pro B2B) ou client (prix public B2C). Essai de 3 mois puis abonnement. */
 export async function getBuyer(locale: Locale): Promise<Buyer> {
   const user = await requireUser(locale, ["pro", "client"]);
+  const a = await spaceAccess(user);
+  return { user, kind: user.role === "client" ? "B2C" : "B2B", canOrder: a.active, daysLeft: a.daysLeft };
+}
+
+/** Accès à un espace payant : essai de 3 mois, abonnement payé, ou gratuit. */
+export async function spaceAccess(user: User): Promise<{ active: boolean; daysLeft: number | null }> {
   const sub = await one<{ status: string; trial_ends_at: string | null; paid_until: string | null }>(
     `SELECT status, trial_ends_at, paid_until FROM subscriptions WHERE user_id = $1 AND space = $2`, [user.id, user.role]);
   const now = Date.now();
@@ -15,9 +21,7 @@ export async function getBuyer(locale: Locale): Promise<Buyer> {
   const trialEnd = sub?.trial_ends_at ? new Date(sub.trial_ends_at).getTime() : null;
   const inTrial = sub?.status === "trial" && trialEnd != null && trialEnd > now;
   return {
-    user,
-    kind: user.role === "client" ? "B2C" : "B2B",
-    canOrder: user.role === "admin" || paid || inTrial || sub?.status === "free",
+    active: user.role === "admin" || paid || inTrial || sub?.status === "free",
     daysLeft: inTrial && !paid ? Math.ceil((trialEnd! - now) / 86400_000) : null,
   };
 }

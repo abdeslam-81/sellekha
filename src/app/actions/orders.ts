@@ -87,10 +87,11 @@ export async function updateOrder(f: FormData) {
   if (!act || !z.uuid().safeParse(id).success) redirect(`${back}?err=invalid`);
 
   const res = await tx(async (q) => {
-    const o = (await q.query<{ id: string; status: string; store_id: string; kind: string; number: string; phone: string; total: number; buyer: string }>(
-      `SELECT o.id, o.status, o.store_id, o.kind, o.number, o.phone, o.total, COALESCE(u.company, u.full_name) AS buyer
+    const o = (await q.query<{ id: string; status: string; store_id: string; kind: string; number: string; phone: string; total: number; buyer: string; courier_id: string | null }>(
+      `SELECT o.id, o.status, o.courier_id, o.store_id, o.kind, o.number, o.phone, o.total, COALESCE(u.company, u.full_name) AS buyer
          FROM orders o JOIN users u ON u.id = o.buyer_id WHERE o.id = $1 AND o.business_id = $2`, [id, business.id])).rows[0];
     if (!o || !act.from.includes(o.status)) return "invalid";
+    if (act.to === "delivered" && o.courier_id) return "invalid"; // c'est le livreur qui confirme la livraison
     if (act.to === "accepted") {
       const lines = (await q.query<{ part_id: string | null; ref: string; name: string; qty: number; unit_price: number }>(
         `SELECT part_id, ref, name, qty, unit_price FROM order_lines WHERE order_id = $1`, [o.id])).rows;

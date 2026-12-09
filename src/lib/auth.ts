@@ -63,7 +63,7 @@ export async function getUser(): Promise<User | null> {
 
 /** Page d'accueil de chaque rôle après connexion. */
 export const homePath = (locale: Locale, role: string) =>
-  role === "magasin" || role === "admin" ? `/${locale}/magasin` : role === "pro" || role === "client" ? `/${locale}/pieces` : `/${locale}/espace`;
+  role === "magasin" || role === "admin" ? `/${locale}/magasin` : role === "pro" || role === "client" ? `/${locale}/pieces` : role === "livreur" ? `/${locale}/livraisons` : `/${locale}/espace`;
 
 /** Bloque l'accès si l'utilisateur n'est pas connecté ou n'a pas le bon rôle. */
 export async function requireUser(locale: Locale, roles?: Role[]): Promise<User> {

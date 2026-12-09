@@ -74,10 +74,20 @@ export const fr = {
     errStock: "Stock insuffisant pour {ref} chez ce magasin.", errAddress: "Indique l'adresse de livraison.", errPhone: "Indique ton téléphone.",
     errGone: "Une pièce n'est plus disponible.", errExpired: "Essai terminé : commande impossible pour l'instant.",
   },
+  courier: {
+    nav: "Courses", navMine: "Mes courses",
+    title: "Courses disponibles", sub: "Commandes acceptées par les magasins, à livrer aux garages et aux clients.",
+    mine: "Mes courses", none: "Aucune course disponible pour l'instant.", noneMine: "Tu n'as pas de course en cours.",
+    take: "Prendre la course", pickedUp: "J'ai récupéré la commande", delivered: "Livrée au client",
+    pickupAt: "Récupérer chez {store}", deliverTo: "Livrer à {buyer}", items: "{n} pièce(s) · {total} à encaisser",
+    taken: "Cette course a déjà été prise.", ok: "C'est noté.",
+    status: { assigned: "À récupérer", picked_up: "En route", delivered: "Livrée" },
+  },
   orders: {
     title: "Commandes reçues", sub: "Les commandes des mécaniciens et des clients pour {store}.", empty: "Aucune commande.",
     accept: "Accepter", refuse: "Refuser", ready: "Marquer prête", delivered: "Marquer livrée", buyer: "Client",
     errStock: "Stock insuffisant pour accepter : {ref}.", pending: "{n} en attente", pickup: "Retrait au magasin", deliver: "Livraison : {x}",
+    courier: "Livreur : {name} · {phone}", waitingCourier: "En attente d'un livreur",
   },
   dash: {
     outTitle: "{n} pièce(s) en rupture · {store}", okTitle: "Stock en ordre · {store}",

@@ -76,10 +76,20 @@ export const en: typeof fr = {
     errStock: "Not enough stock for {ref} at this store.", errAddress: "Enter the delivery address.", errPhone: "Enter your phone number.",
     errGone: "A part is no longer available.", errExpired: "Trial ended: ordering is paused for now.",
   },
+  courier: {
+    nav: "Runs", navMine: "My runs",
+    title: "Available runs", sub: "Orders accepted by stores, to deliver to garages and customers.",
+    mine: "My runs", none: "No run available right now.", noneMine: "You have no run in progress.",
+    take: "Take this run", pickedUp: "I picked up the order", delivered: "Delivered to the customer",
+    pickupAt: "Pick up at {store}", deliverTo: "Deliver to {buyer}", items: "{n} part(s) · {total} to collect",
+    taken: "This run has already been taken.", ok: "Done.",
+    status: { assigned: "To pick up", picked_up: "On the way", delivered: "Delivered" },
+  },
   orders: {
     title: "Incoming orders", sub: "Orders from mechanics and customers for {store}.", empty: "No orders.",
     accept: "Accept", refuse: "Refuse", ready: "Mark ready", delivered: "Mark delivered", buyer: "Customer",
     errStock: "Not enough stock to accept: {ref}.", pending: "{n} pending", pickup: "Store pickup", deliver: "Delivery: {x}",
+    courier: "Courier: {name} · {phone}", waitingCourier: "Waiting for a courier",
   },
   dash: {
     outTitle: "{n} part(s) out of stock · {store}", okTitle: "Stock in order · {store}",

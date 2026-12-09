@@ -5,7 +5,7 @@ import { updateOrder } from "@/app/actions/orders";
 
 interface O {
   id: string; number: string; status: keyof ReturnType<typeof getDict>["buy"]["status"]; kind: string; delivery: string; address: string | null; phone: string;
-  note: string | null; total: number; created_at: string; buyer: string; lines: { ref: string; name: string; qty: number; unit_price: number }[];
+  note: string | null; total: number; created_at: string; buyer: string; courier: string | null; courier_phone: string | null; courier_status: "assigned" | "picked_up" | "delivered" | null; lines: { ref: string; name: string; qty: number; unit_price: number }[];
 }
 
 export default async function StoreOrders({ params, searchParams }: { params: Promise<{ locale: string }>; searchParams: Promise<Record<string, string>> }) {
@@ -16,9 +16,9 @@ export default async function StoreOrders({ params, searchParams }: { params: Pr
   const { store } = await getShop(locale);
   const orders = await query<O>(
     `SELECT o.id, o.number, o.status, o.kind, o.delivery, o.address, o.phone, o.note, o.total, o.created_at,
-            COALESCE(u.company, u.full_name) AS buyer,
+            COALESCE(u.company, u.full_name) AS buyer, c.full_name AS courier, c.phone AS courier_phone, o.courier_status,
             (SELECT json_agg(json_build_object('ref', l.ref, 'name', l.name, 'qty', l.qty, 'unit_price', l.unit_price)) FROM order_lines l WHERE l.order_id = o.id) AS lines
-       FROM orders o JOIN users u ON u.id = o.buyer_id
+       FROM orders o JOIN users u ON u.id = o.buyer_id LEFT JOIN users c ON c.id = o.courier_id
       WHERE o.store_id = $1 ORDER BY (o.status = 'pending') DESC, o.created_at DESC LIMIT 100`, [store.id]);
   const to = t.orders;
   const actions: Record<string, [string, string, string][]> = {
@@ -49,9 +49,12 @@ export default async function StoreOrders({ params, searchParams }: { params: Pr
             </div>
             <p style={{ margin: "8px 0" }}><b>{money(o.total, locale)}</b> · {o.delivery === "pickup" ? to.pickup : tf(to.deliver, { x: o.address ?? "" })}</p>
             {o.note && <p className="veh">« {o.note} »</p>}
+            {o.delivery === "delivery" && ["accepted", "ready", "delivered"].includes(o.status) && (
+              <p className="veh">🛵 {o.courier ? <>{tf(to.courier, { name: o.courier, phone: o.courier_phone ?? "" })}{o.courier_status && <> · <span className="bd in">{t.courier.status[o.courier_status]}</span></>}</> : to.waitingCourier}</p>
+            )}
             {actions[o.status] && (
               <div className="row">
-                {actions[o.status].map(([act, label, cls]) => (
+                {actions[o.status].filter(([act]) => !(act === "delivered" && o.delivery === "delivery" && o.courier)).map(([act, label, cls]) => (
                   <form key={act} action={updateOrder} style={{ flex: "0 0 auto" }}>
                     <input type="hidden" name="locale" value={locale} />
                     <input type="hidden" name="id" value={o.id} />
