@@ -11,6 +11,7 @@ const ICON: Record<string, string> = {
   commandes: "M9 4h6v3H9zM6 5H4v16h16V5h-2M8 12h8M8 16h5",
   search: "M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM21 21l-5-5",
   panier: "M3 4h3l2 11h11l2-8H7M10 20a1 1 0 1 0 0-.1M18 20a1 1 0 1 0 0-.1",
+  mecaniciens: "M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z",
 };
 
 export function ShopNav({ base, items }: { base: string; items: { k: string; l: string; s: string; icon?: string; badge?: number }[] }) {

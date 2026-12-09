@@ -12,6 +12,8 @@ const nextConfig: NextConfig = {
   // PGlite (PostgreSQL en WebAssembly) doit rester côté serveur Node, pas dans le bundle.
   serverExternalPackages: ["@electric-sql/pglite"],
   poweredByHeader: false,
+  // Photos et diplômes envoyés depuis le téléphone (8 Mo max par fichier, vérifié côté serveur).
+  experimental: { serverActions: { bodySizeLimit: "9mb" } },
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];
   },

@@ -8,13 +8,14 @@ import { logout } from "@/app/actions/auth";
 export default async function BuyerLayout({ children, params }: { children: React.ReactNode; params: Promise<{ locale: string }> }) {
   const { locale: l } = await params;
   const locale: Locale = isLocale(l) ? l : "fr";
-  const { user, canOrder, daysLeft } = await getBuyer(locale);
+  const { user, expired, daysLeft } = await getBuyer(locale);
   const t = getDict(locale);
   const base = `/${locale}/pieces`;
   const items = [
     { k: "", l: t.nav.search, s: t.nav.search, icon: "search" },
     { k: "panier", l: t.nav.cart, s: t.nav.cart },
     { k: "commandes", l: t.nav.myOrders, s: t.nav.orders },
+    { k: "mecaniciens", l: t.profile.navMechanics, s: t.profile.navMechanicsShort },
   ];
   return (
     <>
@@ -24,7 +25,9 @@ export default async function BuyerLayout({ children, params }: { children: Reac
           <Logo href={base} />
           <ShopNav base={base} items={items} />
           <div className="end">
-            <span className="uname" style={{ fontSize: 14, color: "#cfccc4" }}>{user.full_name} · {t.roles[user.role]}</span>
+            {user.role === "pro"
+              ? <a href={`/${locale}/profil`} className="uname mel" title={t.profile.nav}>{user.full_name} · {t.profile.nav}</a>
+              : <span className="uname" style={{ fontSize: 14, color: "#cfccc4" }}>{user.full_name} · {t.roles[user.role]}</span>}
             <LangSwitch locale={locale} label={t.common.language} />
             <form action={logout}>
               <input type="hidden" name="locale" value={locale} />
@@ -33,8 +36,8 @@ export default async function BuyerLayout({ children, params }: { children: Reac
           </div>
         </div>
       </header>
-      {!canOrder && <div className="banner">{t.buy.expired}</div>}
-      {canOrder && daysLeft != null && daysLeft <= 30 && <div className="banner">{tf(t.buy.trialLeft, { n: daysLeft })}</div>}
+      {expired && <div className="banner">{t.buy.expired}</div>}
+      {!expired && daysLeft != null && daysLeft <= 30 && <div className="banner">{tf(t.buy.trialLeft, { n: daysLeft })}</div>}
       <main>{children}</main>
     </>
   );

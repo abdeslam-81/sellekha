@@ -70,7 +70,8 @@ export async function register(_: FormState, f: FormData): Promise<FormState> {
     return u.id;
   });
   await createSession(userId);
-  redirect(homeFor(locale, d.role));
+  // Mécanicien et livreur : on les invite tout de suite à remplir leur profil.
+  redirect(d.role === "pro" || d.role === "livreur" ? `/${locale}/profil?welcome=1` : homeFor(locale, d.role));
 }
 
 export async function logout(f: FormData) {

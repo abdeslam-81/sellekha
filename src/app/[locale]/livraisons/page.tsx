@@ -2,9 +2,9 @@ import { requireUser } from "@/lib/auth";
 import { spaceAccess } from "@/lib/buyer";
 import { one, query } from "@/lib/db";
 import { getDict, isLocale, money, shortDate, tf, type Locale } from "@/lib/i18n";
-import { Logo } from "@/components/Logo";
-import { LangSwitch } from "@/components/LangSwitch";
-import { logout } from "@/app/actions/auth";
+import { SimpleHeader } from "@/components/SimpleHeader";
+import { Avatar, Stars } from "@/components/Stars";
+import { getProfile, userRating } from "@/lib/profile";
 import { courierAction } from "@/app/actions/courier";
 
 interface Run {
@@ -29,7 +29,7 @@ export default async function Runs({ params, searchParams }: { params: Promise<{
   const w = sp.w !== undefined ? sp.w.slice(0, 60) : me?.wilaya ?? "";
   const c = t.courier;
 
-  const [mine, open, wilayas] = await Promise.all([
+  const [mine, open, wilayas, prof, rating, done] = await Promise.all([
     // Mes courses : l'adresse et le téléphone du client ne sont visibles qu'une fois la course prise.
     query<Run>(`${SELECT}, o.address, o.phone FROM orders o JOIN stores st ON st.id = o.store_id JOIN users u ON u.id = o.buyer_id
                 WHERE o.courier_id = $1 AND o.courier_status IN ('assigned','picked_up') ORDER BY o.created_at`, [user.id]),
@@ -37,7 +37,10 @@ export default async function Runs({ params, searchParams }: { params: Promise<{
                 WHERE o.delivery = 'delivery' AND o.status IN ('accepted','ready') AND o.courier_id IS NULL AND ($1 = '' OR st.wilaya = $1)
                 ORDER BY o.created_at LIMIT 50`, [w]),
     query<{ wilaya: string }>(`SELECT DISTINCT wilaya FROM stores WHERE wilaya IS NOT NULL ORDER BY wilaya`),
+    getProfile(user.id), userRating(user.id),
+    one<{ n: number }>(`SELECT count(*)::int AS n FROM orders WHERE courier_id = $1 AND courier_status = 'delivered'`, [user.id]),
   ]);
+  const P = t.profile;
 
   const card = (r: Run, actions: [string, string, string][]) => (
     <div key={r.id} className="card">
@@ -65,21 +68,24 @@ export default async function Runs({ params, searchParams }: { params: Promise<{
 
   return (
     <>
-      <header className="app">
-        <div className="hd">
-          <Logo href={`/${locale}/livraisons`} />
-          <div className="end">
-            <span className="uname" style={{ fontSize: 14, color: "#cfccc4" }}>{user.full_name} · {t.roles.livreur}</span>
-            <LangSwitch locale={locale} label={t.common.language} />
-            <form action={logout}><input type="hidden" name="locale" value={locale} /><button className="btn s" aria-label={t.common.logout} title={t.common.logout}>⎋</button></form>
-          </div>
-        </div>
-      </header>
-      {!access.active && <div className="banner">{t.buy.expired}</div>}
-      {access.active && access.daysLeft != null && access.daysLeft <= 30 && <div className="banner">{tf(t.buy.trialLeft, { n: access.daysLeft })}</div>}
+      <SimpleHeader locale={locale} t={t} home={`/${locale}/livraisons`} user={user}
+        links={[{ href: `/${locale}/livraisons`, label: c.nav, on: true }, { href: `/${locale}/profil`, label: t.profile.nav }]} />
+      {access.expired && <div className="banner">{t.buy.expired}</div>}
+      {!access.expired && access.daysLeft != null && access.daysLeft <= 30 && <div className="banner">{tf(t.buy.trialLeft, { n: access.daysLeft })}</div>}
       <main>
         {sp.ok && <p className="okmsg" role="status">{c.ok}</p>}
         {sp.err && <p className="alert" role="alert">{sp.err === "taken" ? c.taken : sp.err === "expired" ? t.buy.errExpired : t.common.invalid}</p>}
+        {prof && (
+          <a href={`/${locale}/p/${user.id}`} className="card mcard" style={{ flexDirection: "row", alignItems: "center", marginBottom: 18 }}>
+            <Avatar id={prof.avatar_id} name={prof.full_name} size={56} />
+            <div style={{ flex: 1 }}>
+              <b style={{ display: "block" }}>{P.myRating}</b>
+              <div className="rate"><Stars value={rating.avg} label={tf(P.outOf, { n: rating.avg })} />{rating.n ? <small>{rating.avg.toFixed(1)} · {tf(P.reviewsN, { n: rating.n })}</small> : <small>{P.noRating}</small>}</div>
+              <div className="veh">✅ {tf(P.deliveries, { n: done?.n ?? 0 })}{prof.vehicle_type ? ` · ${P.vt[prof.vehicle_type]}` : ""}</div>
+            </div>
+            <span style={{ fontWeight: 700 }}>{P.view} →</span>
+          </a>
+        )}
         <h1>{c.mine}</h1>
         <div className="grid g2 sec">
           {mine.map((r) => card(r, r.courier_status === "assigned" ? [["pickup", c.pickedUp, "y"]] : [["deliver", c.delivered, "y"]]))}
