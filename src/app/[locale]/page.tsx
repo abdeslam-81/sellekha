@@ -4,6 +4,8 @@ import { getDict, isLocale, type Locale } from "@/lib/i18n";
 import { LangSwitch } from "@/components/LangSwitch";
 import { PartArt, type PartKind } from "@/components/home/Parts";
 import { Motion } from "@/components/home/Motion";
+import { Intro } from "@/components/home/Intro";
+import { AlgeriaMap } from "@/components/home/AlgeriaMap";
 import "./home.css";
 
 const CARS = ["Renault", "Peugeot", "Dacia", "Hyundai", "Kia", "Volkswagen", "Toyota", "Chery", "Fiat", "Citroën", "Seat", "Skoda", "Nissan", "Suzuki", "Mercedes-Benz", "Geely"];
@@ -13,6 +15,13 @@ const PARTS = ["Bosch", "Valeo", "MANN-FILTER", "NRF", "Nissens", "Mando", "Filt
 const FLOAT: [PartKind, string, number][] = [
   ["piston", "f1", 26], ["plug", "f2", 40], ["gear", "f3", 18], ["filter", "f4", 32], ["turbo", "f5", 22],
 ];
+// Pièces de l'histoire : elles arrivent de loin et s'assemblent autour du disque. [type, départ x, départ y, rotation]
+const ASSEMBLE: [PartKind, number, number, number][] = [
+  ["piston", -70, -55, -160], ["plug", 65, -70, 220], ["gear", 80, 20, 300], ["filter", 40, 75, -200], ["turbo", -55, 70, 140], ["gear", -85, 5, -260],
+];
+
+// Avant le premier affichage : l'écran d'entrée ne joue qu'une fois par visite.
+const INTRO_SCRIPT = `try{if(!sessionStorage.getItem('sk_intro')&&!matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('sk-intro')}catch(e){}`;
 
 function AnimatedLogo() {
   return (
@@ -43,9 +52,13 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
   const h = t.home;
   const roles = ["magasin", "pro", "client", "livreur"] as const;
   const roleArt: Record<(typeof roles)[number], PartKind> = { magasin: "filter", pro: "gear", client: "disc", livreur: "turbo" };
+  const words = h.manifesto.split(" ");
+  const counters = h.counters as unknown as [number, string][];
 
   return (
     <div className="home">
+      <script dangerouslySetInnerHTML={{ __html: INTRO_SCRIPT }} />
+      <Intro label={h.loading} />
       <Motion />
       <header className="hhead">
         <a className="hlogo" href={`/${locale}`} aria-label="Sellekha"><AnimatedLogo /><span>Sellekha</span></a>
@@ -57,6 +70,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
 
       <section className="hero2">
         <div className="grid-bg" aria-hidden="true" />
+        <div className="bigword" aria-hidden="true" dir="ltr"><span>{h.bigWord.repeat(4)}</span></div>
         <div className="copy">
           <p className="kicker rv">{h.kicker}</p>
           <h1 className="rv d1">{h.title.split(" ").map((w, i) => <span key={i}>{i > 0 && " "}<span className="word" style={{ animationDelay: `${0.15 + i * 0.06}s` }}>{w}</span></span>)}</h1>
@@ -77,6 +91,15 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
           ))}
           <div className="floor" />
         </div>
+        <div className="scrollcue" aria-hidden="true"><i /><span>{h.scroll}</span></div>
+      </section>
+
+      <section className="manifesto" data-scroll="in">
+        <p>
+          {words.map((w, i) => (
+            <span key={i} className="mw" style={{ ["--i" as string]: (i / words.length).toFixed(3) }}>{w} </span>
+          ))}
+        </p>
       </section>
 
       <section className="brands">
@@ -87,16 +110,49 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
         <p className="note">{h.brandsNote}</p>
       </section>
 
-      <section className="flow-sec">
-        <h2 className="rv">{h.flowTitle}</h2>
-        <div className="flow">
-          <div className="rail" aria-hidden="true"><i /></div>
-          <ol>
-            {h.flow.map(([a, b], i) => (
-              <li key={a} className={`rv d${i + 1}`}><span className="num">{i + 1}</span><h3>{a}</h3><p>{b}</p></li>
-            ))}
-          </ol>
+      <section className="story" data-scroll="pin" data-steps={h.flow.length} data-step="0">
+        <div className="story-pin">
+          <div className="story-copy">
+            <p className="kicker">{h.storyKicker}</p>
+            <h2>{h.flowTitle}</h2>
+            <div className="steps-txt">
+              {h.flow.map(([a, b], i) => (
+                <div key={a} className="st" data-i={i}>
+                  <span className="st-n">0{i + 1}</span>
+                  <h3>{a}</h3>
+                  <p>{b}</p>
+                </div>
+              ))}
+            </div>
+            <div className="st-bar" aria-hidden="true"><i /></div>
+          </div>
+          <div className="assembly" aria-hidden="true">
+            <div className="as-ring" />
+            <div className="as-core"><PartArt kind="disc" uid="as" /></div>
+            {ASSEMBLE.map(([k, x0, y0, r0], i) => {
+              const a = (i / ASSEMBLE.length) * Math.PI * 2 - Math.PI / 2;
+              return (
+                <div key={i} className="as-part" style={{ ["--x0" as string]: x0, ["--y0" as string]: y0, ["--r0" as string]: `${r0}deg`, ["--x1" as string]: (Math.cos(a) * 36).toFixed(1), ["--y1" as string]: (Math.sin(a) * 36).toFixed(1) }}>
+                  <PartArt kind={k} uid={`as${i}`} />
+                </div>
+              );
+            })}
+          </div>
+          <div className="flood" aria-hidden="true" />
         </div>
+      </section>
+
+      <section className="mapsec">
+        <div className="map-copy">
+          <h2 className="rv">{h.mapTitle}</h2>
+          <p className="rv d1">{h.mapSub}</p>
+          <dl className="counters">
+            {counters.map(([n, s], i) => (
+              <div key={s} className={`rv d${i + 1}`}><dt data-count={n}>0</dt><dd>{s}</dd></div>
+            ))}
+          </dl>
+        </div>
+        <AlgeriaMap />
       </section>
 
       <section className="roles-sec">

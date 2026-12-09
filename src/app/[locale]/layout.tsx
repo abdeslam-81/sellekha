@@ -1,7 +1,9 @@
 import type { Metadata, Viewport } from "next";
 import { notFound } from "next/navigation";
 import { Archivo, Cairo, Inter } from "next/font/google";
+import { ViewTransition } from "react";
 import { dirOf, getDict, isLocale, LOCALES } from "@/lib/i18n";
+import { Fx } from "@/components/Fx";
 import "../globals.css";
 
 const archivo = Archivo({ subsets: ["latin"], weight: ["600", "800", "900"], variable: "--f-title", display: "swap" });
@@ -30,9 +32,10 @@ export default async function RootLayout({ children, params }: { children: React
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
   return (
-    <html lang={locale} dir={dirOf(locale)} className={`${archivo.variable} ${inter.variable} ${cairo.variable}`}>
+    <html lang={locale} dir={dirOf(locale)} suppressHydrationWarning className={`${archivo.variable} ${inter.variable} ${cairo.variable}`}>
       <body>
-        {children}
+        <ViewTransition default="sk-page">{children}</ViewTransition>
+        <Fx />
         <script
           dangerouslySetInnerHTML={{
             __html: `if('serviceWorker' in navigator&&location.hostname!=='localhost'){addEventListener('load',()=>navigator.serviceWorker.register('/sw.js'))}`,
