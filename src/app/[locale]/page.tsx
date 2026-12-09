@@ -1,7 +1,38 @@
 import { redirect } from "next/navigation";
 import { getUser } from "@/lib/auth";
 import { getDict, isLocale, type Locale } from "@/lib/i18n";
-import { PublicHeader } from "@/components/PublicHeader";
+import { LangSwitch } from "@/components/LangSwitch";
+import { PartArt, type PartKind } from "@/components/home/Parts";
+import { Motion } from "@/components/home/Motion";
+import "./home.css";
+
+const CARS = ["Renault", "Peugeot", "Dacia", "Hyundai", "Kia", "Volkswagen", "Toyota", "Chery", "Fiat", "Citroën", "Seat", "Skoda", "Nissan", "Suzuki", "Mercedes-Benz", "Geely"];
+const PARTS = ["Bosch", "Valeo", "MANN-FILTER", "NRF", "Nissens", "Mando", "Filtron", "Brembo", "SKF", "NGK", "Denso", "Sachs", "Gates", "Febi Bilstein", "Mahle", "Sanden"];
+
+// Pièces flottantes de la scène principale : [type, classe de position, profondeur de parallaxe]
+const FLOAT: [PartKind, string, number][] = [
+  ["piston", "f1", 26], ["plug", "f2", 40], ["gear", "f3", 18], ["filter", "f4", 32], ["turbo", "f5", 22],
+];
+
+function AnimatedLogo() {
+  return (
+    <svg className="alogo" viewBox="0 0 30 36" aria-hidden="true">
+      <g className="pin">
+        <path d="M15 35C15 35 2 21.5 2 13.5A13 13 0 0 1 28 13.5C28 21.5 15 35 15 35Z" fill="#FFC400" />
+        <g className="nut"><path d="M15 6.2 21.4 9.9V17.3L15 21 8.6 17.3V9.9Z" fill="#16161A" /><circle cx="15" cy="13.6" r="3.1" fill="#FFC400" /></g>
+      </g>
+    </svg>
+  );
+}
+
+function Marquee({ items, reverse }: { items: string[]; reverse?: boolean }) {
+  const row = items.map((b) => <span key={b} className="brand">{b}</span>);
+  return (
+    <div className={`marquee${reverse ? " rev" : ""}`} dir="ltr">
+      <div className="track">{row}{items.map((b) => <span key={b + "2"} className="brand" aria-hidden="true">{b}</span>)}</div>
+    </div>
+  );
+}
 
 export default async function Home({ params }: { params: Promise<{ locale: string }> }) {
   const { locale: l } = await params;
@@ -9,30 +40,86 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
   const user = await getUser();
   if (user) redirect(user.role === "magasin" || user.role === "admin" ? `/${locale}/magasin` : `/${locale}/espace`);
   const t = getDict(locale);
+  const h = t.home;
   const roles = ["magasin", "pro", "client", "livreur"] as const;
+  const roleArt: Record<(typeof roles)[number], PartKind> = { magasin: "filter", pro: "gear", client: "disc", livreur: "turbo" };
+
   return (
-    <div className="pub">
-      <PublicHeader locale={locale} />
-      <section className="hero">
-        <h1>{t.home.title}</h1>
-        <p>{t.home.sub}</p>
-        <div className="row">
-          <a className="btn y" href={`/${locale}/inscription`}>{t.home.register}</a>
-          <a className="btn" href={`/${locale}/connexion`}>{t.home.login}</a>
+    <div className="home">
+      <Motion />
+      <header className="hhead">
+        <a className="hlogo" href={`/${locale}`} aria-label="Sellekha"><AnimatedLogo /><span>Sellekha</span></a>
+        <div className="end">
+          <LangSwitch locale={locale} label={t.common.language} />
+          <a className="btn s ghost" href={`/${locale}/connexion`}>{h.login}</a>
+        </div>
+      </header>
+
+      <section className="hero2">
+        <div className="grid-bg" aria-hidden="true" />
+        <div className="copy">
+          <p className="kicker rv">{h.kicker}</p>
+          <h1 className="rv d1">{h.title.split(" ").map((w, i) => <span key={i}>{i > 0 && " "}<span className="word" style={{ animationDelay: `${0.15 + i * 0.06}s` }}>{w}</span></span>)}</h1>
+          <p className="lead rv d2">{h.sub}</p>
+          <div className="ctas rv d3">
+            <a className="btn y big glow" href={`/${locale}/inscription`}>{h.register}<span className="arrow" aria-hidden="true">→</span></a>
+            <a className="btn ghost big" href={`/${locale}/connexion`}>{h.login}</a>
+          </div>
+          <dl className="stats rv d4">
+            {h.stats.map(([n, s]) => <div key={s}><dt>{n}</dt><dd>{s}</dd></div>)}
+          </dl>
+        </div>
+        <div className="stage" aria-hidden="true">
+          <div className="halo" />
+          <div className="disc-wrap" style={{ ["--d" as string]: 10 }}><PartArt kind="disc" className="hero-disc" spin /></div>
+          {FLOAT.map(([k, c, d]) => (
+            <div key={k} className={`float ${c}`} style={{ ["--d" as string]: d }}><PartArt kind={k} /></div>
+          ))}
+          <div className="floor" />
         </div>
       </section>
-      <main>
-        <h2>{t.home.who}</h2>
-        <div className="roles">
-          {roles.map((r) => (
-            <a key={r} className="card" href={`/${locale}/inscription?role=${r}`} style={{ textDecoration: "none" }}>
+
+      <section className="brands">
+        <h2 className="rv">{h.carsTitle}</h2>
+        <Marquee items={CARS} />
+        <h2 className="rv">{h.partsTitle}</h2>
+        <Marquee items={PARTS} reverse />
+        <p className="note">{h.brandsNote}</p>
+      </section>
+
+      <section className="flow-sec">
+        <h2 className="rv">{h.flowTitle}</h2>
+        <div className="flow">
+          <div className="rail" aria-hidden="true"><i /></div>
+          <ol>
+            {h.flow.map(([a, b], i) => (
+              <li key={a} className={`rv d${i + 1}`}><span className="num">{i + 1}</span><h3>{a}</h3><p>{b}</p></li>
+            ))}
+          </ol>
+        </div>
+      </section>
+
+      <section className="roles-sec">
+        <h2 className="rv">{h.who}</h2>
+        <div className="roles2">
+          {roles.map((r, i) => (
+            <a key={r} className={`rcard rv d${i + 1}`} href={`/${locale}/inscription?role=${r}`}>
+              <PartArt kind={roleArt[r]} className="rart" uid="r" />
               <h3>{t.roles[r]}</h3>
-              <p className="sub">{t.roleDesc[r]}</p>
+              <p>{t.roleDesc[r]}</p>
+              <span className="go" aria-hidden="true">→</span>
             </a>
           ))}
         </div>
-        <p className="foot">{t.home.free}</p>
-      </main>
+      </section>
+
+      <section className="cta2 rv">
+        <PartArt kind="gear" className="cta-gear" spin uid="c" />
+        <h2>{h.ctaTitle}</h2>
+        <p>{h.ctaSub}</p>
+        <a className="btn y big glow" href={`/${locale}/inscription?role=magasin`}>{h.register}<span className="arrow" aria-hidden="true">→</span></a>
+        <p className="note">{h.free}</p>
+      </section>
     </div>
   );
 }
