@@ -43,7 +43,7 @@ export default async function MyOrders({ params, searchParams }: { params: Promi
               <div style={{ display: "flex", justifyContent: "space-between", gap: 10 }}>
                 <div>
                   <h2 style={{ margin: 0 }}>{o.store}</h2>
-                  <p className="sub" style={{ margin: "2px 0 0" }}>{o.number} · {shortDate(o.created_at, locale)}{o.wilaya ? ` · ${o.wilaya}` : ""}{o.phone ? <> · <span dir="ltr">{o.phone}</span></> : null}</p>
+                  <p className="sub" style={{ margin: "2px 0 0" }}><bdi dir="ltr">{o.number}</bdi> · {shortDate(o.created_at, locale)}{o.wilaya ? ` · ${o.wilaya}` : ""}{o.phone ? <> · <span dir="ltr">{o.phone}</span></> : null}</p>
                 </div>
                 <span className={`bd ${TONE[o.status]}`}>{b.status[o.status]}</span>
               </div>

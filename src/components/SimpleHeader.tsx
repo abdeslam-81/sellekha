@@ -13,7 +13,7 @@ export function SimpleHeader({ locale, t, home, links = [], user, space }: {
       <div className="hd">
         <Logo href={home} />
         {space && <SpaceChip space={space} label={t.ident[space].name} />}
-        <nav className="tabs" style={{ position: "static", background: "none", border: 0, padding: 0 }}>
+        <nav className="tabs inl" style={{ position: "static", background: "none", border: 0, padding: 0 }}>
           {links.map((x) => <a key={x.href} href={x.href} className={x.on ? "on" : ""} style={{ flexDirection: "row", fontSize: 14 }}>{x.label}</a>)}
         </nav>
         <div className="end">

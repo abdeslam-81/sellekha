@@ -44,7 +44,7 @@ export default async function Jobs({ params, searchParams }: { params: Promise<{
       <div className="grid g2">
         {jobs.map((j) => (
           <div key={j.id} className="card">
-            <div style={{ display: "flex", justifyContent: "space-between", gap: 10 }}>
+            <div style={{ display: "flex", justifyContent: "space-between", gap: 10, flexWrap: "wrap" }}>
               <div>
                 <h2 style={{ margin: 0 }}>📅 {fmt(j.appointment_at)}</h2>
                 <p className="sub" style={{ margin: "2px 0 0" }}>{j.client} · {j.service === "install_home" ? S.atHome : S.atShop} · {j.number}</p>

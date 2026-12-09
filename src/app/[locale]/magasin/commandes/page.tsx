@@ -40,12 +40,12 @@ export default async function StoreOrders({ params, searchParams }: { params: Pr
             <div style={{ display: "flex", justifyContent: "space-between", gap: 10, alignItems: "start" }}>
               <div>
                 <h2 style={{ margin: 0 }}>{o.buyer} <span className="bd in">{o.kind}</span></h2>
-                <p className="sub" style={{ margin: "2px 0 0" }}>{o.number} · {shortDate(o.created_at, locale)} · <span dir="ltr">{o.phone}</span></p>
+                <p className="sub" style={{ margin: "2px 0 0" }}><bdi dir="ltr">{o.number}</bdi> · {shortDate(o.created_at, locale)} · <span dir="ltr">{o.phone}</span></p>
               </div>
               <span className={`bd ${tone[o.status]}`}>{t.buy.status[o.status]}</span>
             </div>
             <div className="list" style={{ marginTop: 8 }}>
-              {o.lines.map((l) => <div key={l.ref}><span>{l.qty} × {l.name}<br /><span className="ref">{l.ref}</span></span><b>{money(l.qty * l.unit_price, locale)}</b></div>)}
+              {o.lines.map((l) => <div key={l.ref}><span>{l.qty} × <bdi>{l.name}</bdi><br /><span className="ref">{l.ref}</span></span><b>{money(l.qty * l.unit_price, locale)}</b></div>)}
             </div>
             <p style={{ margin: "8px 0" }}><b>{money(o.total, locale)}</b> · {o.delivery === "pickup" ? to.pickup : tf(to.deliver, { x: o.address ?? "" })}</p>
             {o.note && <p className="veh">« {o.note} »</p>}

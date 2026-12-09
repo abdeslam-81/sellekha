@@ -65,7 +65,7 @@ export const en: typeof fr = {
     soon: "Your {role} space comes in the next phase. We are starting with store management.",
   },
   nav: {
-    dashboard: "Dashboard", stock: "Stock", pos: "Till", movements: "Movements", suppliers: "Suppliers", stores: "Stores",
+    dashboard: "Home", stock: "Stock", pos: "Till", movements: "Movements", suppliers: "Suppliers", stores: "Stores", storesShort: "Stores",
     movementsShort: "Moves", suppliersShort: "Suppl.", orders: "Orders", ordersShort: "Orders",
     search: "Parts", cart: "Cart", myOrders: "My orders",
   },
@@ -94,7 +94,7 @@ export const en: typeof fr = {
     status: { assigned: "To pick up", picked_up: "On the way", delivered: "Delivered" },
   },
   profile: {
-    nav: "My profile", navMechanics: "Mechanics", navMechanicsShort: "Mech.",
+    nav: "My profile", navShort: "Profile", navMechanics: "Mechanics", navMechanicsShort: "Mech.",
     editTitle: "My profile", editSub: "A complete profile builds trust: customers, garages and stores can see it.",
     welcome: "Welcome to Sellekha! Complete your profile to get noticed and get work.",
     completeness: "Profile {n} % complete", view: "See my public profile",

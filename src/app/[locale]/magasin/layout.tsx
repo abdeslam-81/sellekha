@@ -23,7 +23,7 @@ export default async function ShopLayout({ children, params }: { children: React
     { k: "commandes", l: t.nav.orders, s: t.nav.ordersShort, badge: pending?.n ?? 0 },
     { k: "mouvements", l: t.nav.movements, s: t.nav.movementsShort },
     { k: "fournisseurs", l: t.nav.suppliers, s: t.nav.suppliersShort },
-    { k: "magasins", l: t.nav.stores, s: t.nav.stores },
+    { k: "magasins", l: t.nav.stores, s: t.nav.storesShort },
   ];
   return (
     <div className="space" data-space="magasin">

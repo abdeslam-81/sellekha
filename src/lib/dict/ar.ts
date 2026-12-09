@@ -65,7 +65,7 @@ export const ar: typeof fr = {
     soon: "فضاء {role} قادم في المرحلة القادمة. نبدأ بتسيير المحلات.",
   },
   nav: {
-    dashboard: "اللوحة", stock: "المخزون", pos: "الصندوق", movements: "الحركات", suppliers: "المورّدون", stores: "المحلات",
+    dashboard: "اللوحة", stock: "المخزون", pos: "الصندوق", movements: "الحركات", suppliers: "المورّدون", stores: "المحلات", storesShort: "المحلات",
     movementsShort: "الحركات", suppliersShort: "المورّدون", orders: "الطلبيات", ordersShort: "الطلبيات",
     search: "القطع", cart: "السلة", myOrders: "طلبياتي",
   },
@@ -94,7 +94,7 @@ export const ar: typeof fr = {
     status: { assigned: "للاستلام", picked_up: "في الطريق", delivered: "مُسلَّمة" },
   },
   profile: {
-    nav: "ملفي الشخصي", navMechanics: "الميكانيكيون", navMechanicsShort: "ميكانيك",
+    nav: "ملفي الشخصي", navShort: "ملفي", navMechanics: "الميكانيكيون", navMechanicsShort: "ميكانيك",
     editTitle: "ملفي الشخصي", editSub: "الملف الكامل يبني الثقة: يراه الزبائن والورشات والمحلات.",
     welcome: "مرحبًا بك في سلّكها! أكمل ملفك لتظهر وتحصل على عمل.",
     completeness: "اكتمل الملف بنسبة {n} %", view: "عرض ملفي العام",

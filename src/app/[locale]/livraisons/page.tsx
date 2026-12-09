@@ -46,7 +46,7 @@ export default async function Runs({ params, searchParams }: { params: Promise<{
   const card = (r: Run, actions: [string, string, string][]) => (
     <div key={r.id} className="card">
       <div style={{ display: "flex", justifyContent: "space-between", gap: 10 }}>
-        <div><h2 style={{ margin: 0 }}>{money(r.total, locale)}</h2><p className="sub" style={{ margin: "2px 0 0" }}>{r.number} · {shortDate(r.created_at, locale)}</p></div>
+        <div><h2 style={{ margin: 0 }}>{money(r.total, locale)}</h2><p className="sub" style={{ margin: "2px 0 0" }}><bdi dir="ltr">{r.number}</bdi> · {shortDate(r.created_at, locale)}</p></div>
         {r.courier_status && <span className={`bd ${r.courier_status === "picked_up" ? "in" : "low"}`}>{c.status[r.courier_status]}</span>}
       </div>
       <div className="list" style={{ marginTop: 8 }}>
@@ -78,14 +78,14 @@ export default async function Runs({ params, searchParams }: { params: Promise<{
         {sp.ok && <p className="okmsg" role="status">{c.ok}</p>}
         {sp.err && <p className="alert" role="alert">{sp.err === "taken" ? c.taken : sp.err === "expired" ? t.buy.errExpired : t.common.invalid}</p>}
         {prof && (
-          <a href={`/${locale}/p/${user.id}`} className="card mcard" style={{ flexDirection: "row", alignItems: "center", marginBottom: 18 }}>
+          <a href={`/${locale}/p/${user.id}`} className="card mcard" style={{ flexDirection: "row", flexWrap: "wrap", alignItems: "center", marginBottom: 18 }}>
             <Avatar id={prof.avatar_id} name={prof.full_name} size={56} />
-            <div style={{ flex: 1 }}>
+            <div style={{ flex: "1 1 180px", minWidth: 0 }}>
               <b style={{ display: "block" }}>{P.myRating}</b>
               <div className="rate"><Stars value={rating.avg} label={tf(P.outOf, { n: rating.avg })} />{rating.n ? <small>{rating.avg.toFixed(1)} · {tf(P.reviewsN, { n: rating.n })}</small> : <small>{P.noRating}</small>}</div>
               <div className="veh">✅ {tf(P.deliveries, { n: done?.n ?? 0 })}{prof.vehicle_type ? ` · ${P.vt[prof.vehicle_type]}` : ""}</div>
             </div>
-            <span style={{ fontWeight: 700 }}>{P.view} →</span>
+            <span style={{ fontWeight: 700, marginInlineStart: "auto" }}>{P.view} →</span>
           </a>
         )}
         <h1>{c.mine}</h1>

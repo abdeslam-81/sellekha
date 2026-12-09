@@ -1,4 +1,4 @@
-﻿/* Charte Sellekha : Jaune Signal #FFC400, Noir Cambouis #16161A, Craie #F7F5F0.
+/* Charte Sellekha : Jaune Signal #FFC400, Noir Cambouis #16161A, Craie #F7F5F0.
    Archivo pour titres et prix, Inter pour le texte, Cairo pour l'arabe. */
 :root{color-scheme:light dark;--y:#FFC400;--n:#16161A;--bg:light-dark(#F7F5F0,#121215);--card:light-dark(#fff,#1E1E23);--ink:light-dark(#16161A,#F2F0EA);--mut:light-dark(#66635C,#A3A09A);--line:light-dark(#E4E0D6,#33333A);--ok:light-dark(#1E7A3C,#4CC277);--okb:light-dark(#E6F3EA,#16301F);--bad:light-dark(#B42318,#FF7A6E);--badb:light-dark(#FBE9E7,#3A1714);--lowb:light-dark(#FFF1C2,#3A3010);--low:light-dark(#6B4E00,#FFD866);--info:light-dark(#2E6BE6,#7FA6F5);
   --title:var(--f-title),Archivo,system-ui,sans-serif;--text:var(--f-text),Inter,system-ui,sans-serif}
@@ -326,3 +326,32 @@ input:focus,select:focus,textarea:focus{box-shadow:0 0 0 4px rgba(255,196,0,.25)
 .credits{text-align:center;font-size:12px;opacity:.55;margin:18px 0 26px}
 .credits a{color:inherit}
 header.app nav.tabs a{white-space:nowrap}
+.hd .end>*{flex:none}
+@media(max-width:600px){.hd{gap:8px}.hd select{max-width:38vw;font-size:14px}.hd .end{gap:6px}}
+@media(max-width:420px){.hd .schip{display:none}}
+/* Téléphone : en-tête compact (logo seul, langues serrées) et barre du bas qui tient tous les onglets */
+@media(max-width:600px){
+  header.app .logo{font-size:0;gap:0}
+  header.app .langs{gap:2px}
+  header.app .langs a{padding:4px 6px;font-size:13px}
+  .hd select{max-width:42vw}
+}
+@media(max-width:1099px){
+  nav.tabs a{flex:1 1 0;min-width:0;white-space:nowrap}
+  nav.tabs .s{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;font-size:10.5px;line-height:1.2}
+  nav.tabs .nbadge{inset-inline-end:calc(50% - 22px)}
+}
+@media(max-width:420px){.kpis>.kpi:last-child:nth-child(odd){grid-column:1/-1}}
+@media(min-width:1100px){.hd{max-width:1360px}}
+@media(min-width:1100px) and (max-width:1439px){
+  .hd{gap:10px}
+  .hd .schip span{display:none}.hd .schip{padding:5px}
+  nav.tabs a{padding:8px 8px;font-size:14px;gap:5px}
+  nav.tabs svg{width:18px;height:18px}
+  .hd select{max-width:170px}
+}
+@media(min-width:1100px) and (max-width:1279px){nav.tabs svg{display:none}}
+@media(max-width:1099px){nav.tabs.inl{gap:2px;min-width:0}nav.tabs.inl a{flex:none;padding:6px 8px;font-size:13px!important}}
+@media(max-width:600px){header.app .hd:has(nav.inl) .schip{display:none}}
+.card .bd{max-width:100%;white-space:normal;overflow-wrap:anywhere}
+.card h2,.card h3,.card b{overflow-wrap:anywhere}

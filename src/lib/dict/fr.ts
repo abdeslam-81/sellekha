@@ -63,7 +63,7 @@ export const fr = {
     soon: "Ton espace {role} arrive dans la prochaine phase. On commence par la gestion des magasins.",
   },
   nav: {
-    dashboard: "Tableau", stock: "Stock", pos: "Caisse", movements: "Mouvements", suppliers: "Fournisseurs", stores: "Magasins",
+    dashboard: "Tableau", stock: "Stock", pos: "Caisse", movements: "Mouvements", suppliers: "Fournisseurs", stores: "Magasins", storesShort: "Mag.",
     movementsShort: "Mouv.", suppliersShort: "Fourn.", orders: "Commandes", ordersShort: "Cmd.",
     search: "Pièces", cart: "Panier", myOrders: "Mes commandes",
   },
@@ -92,7 +92,7 @@ export const fr = {
     status: { assigned: "À récupérer", picked_up: "En route", delivered: "Livrée" },
   },
   profile: {
-    nav: "Mon profil", navMechanics: "Mécaniciens", navMechanicsShort: "Méca.",
+    nav: "Mon profil", navShort: "Profil", navMechanics: "Mécaniciens", navMechanicsShort: "Méca.",
     editTitle: "Mon profil", editSub: "Un profil complet inspire confiance : les clients, les garages et les magasins le voient.",
     welcome: "Bienvenue sur Sellekha ! Complète ton profil pour être visible et recevoir du travail.",
     completeness: "Profil complété à {n} %", view: "Voir mon profil public",
