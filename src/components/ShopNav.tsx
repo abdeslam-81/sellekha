@@ -1,0 +1,37 @@
+"use client";
+import { usePathname } from "next/navigation";
+
+const ICON: Record<string, string> = {
+  "": "M3 13h8V3H3zm0 8h8v-6H3zm10 0h8V11h-8zm0-18v6h8V3z",
+  stock: "M21 8 12 3 3 8v8l9 5 9-5zM3 8l9 5 9-5M12 13v8",
+  caisse: "M4 4h16v6H4zM6 10v10h12V10M9 14h6",
+  mouvements: "M7 4v16M3 8l4-4 4 4M17 20V4M13 16l4 4 4-4",
+  fournisseurs: "M3 7h11v9H3zM14 10h4l3 3v3h-7M7 19a2 2 0 1 0 0-.1M17 19a2 2 0 1 0 0-.1",
+  magasins: "M4 10V20h16V10M3 10l2-6h14l2 6zM9 20v-6h6v6",
+};
+
+export function ShopNav({ base, items }: { base: string; items: { k: string; l: string; s: string }[] }) {
+  const path = usePathname() || "";
+  const cur = path.slice(base.length).split("/")[1] ?? "";
+  return (
+    <nav className="tabs">
+      {items.map(({ k, l, s }) => (
+        <a key={k} href={k ? `${base}/${k}` : base} className={cur === k ? "on" : ""} aria-label={l} aria-current={cur === k ? "page" : undefined}>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" strokeLinecap="round"><path d={ICON[k]} /></svg>
+          <span className="l">{l}</span><span className="s">{s}</span>
+        </a>
+      ))}
+    </nav>
+  );
+}
+
+export function StoreSelect({ stores, current, label, action, locale }: { stores: { id: string; name: string }[]; current: string; label: string; action: (f: FormData) => void; locale: string }) {
+  return (
+    <form action={action}>
+      <input type="hidden" name="locale" value={locale} />
+      <select name="store" defaultValue={current} aria-label={label} onChange={(e) => e.currentTarget.form?.requestSubmit()}>
+        {stores.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
+      </select>
+    </form>
+  );
+}

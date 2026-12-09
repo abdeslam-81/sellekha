@@ -1,0 +1,43 @@
+import { getDict, isLocale, type Locale } from "@/lib/i18n";
+import { getShop } from "@/lib/shop";
+import { Logo } from "@/components/Logo";
+import { LangSwitch } from "@/components/LangSwitch";
+import { ShopNav, StoreSelect } from "@/components/ShopNav";
+import { logout } from "@/app/actions/auth";
+import { switchStore } from "@/app/actions/shop";
+
+export default async function ShopLayout({ children, params }: { children: React.ReactNode; params: Promise<{ locale: string }> }) {
+  const { locale: l } = await params;
+  const locale: Locale = isLocale(l) ? l : "fr";
+  const { stores, store } = await getShop(locale);
+  const t = getDict(locale);
+  const base = `/${locale}/magasin`;
+  const items = [
+    { k: "", l: t.nav.dashboard, s: t.nav.dashboard },
+    { k: "stock", l: t.nav.stock, s: t.nav.stock },
+    { k: "caisse", l: t.nav.pos, s: t.nav.pos },
+    { k: "mouvements", l: t.nav.movements, s: t.nav.movementsShort },
+    { k: "fournisseurs", l: t.nav.suppliers, s: t.nav.suppliersShort },
+    { k: "magasins", l: t.nav.stores, s: t.nav.stores },
+  ];
+  return (
+    <>
+      <style>{`body{padding-bottom:0}@media(max-width:1099px){body{padding-bottom:76px}}`}</style>
+      <header className="app">
+        <div className="hd">
+          <Logo href={base} />
+          <ShopNav base={base} items={items} />
+          <div className="end">
+            <StoreSelect stores={stores} current={store.id} label={t.common.store} action={switchStore} locale={locale} />
+            <LangSwitch locale={locale} label={t.common.language} />
+            <form action={logout}>
+              <input type="hidden" name="locale" value={locale} />
+              <button className="btn s" title={t.common.logout} aria-label={t.common.logout}>⎋</button>
+            </form>
+          </div>
+        </div>
+      </header>
+      <main>{children}</main>
+    </>
+  );
+}
