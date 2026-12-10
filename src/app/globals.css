@@ -355,3 +355,11 @@ header.app nav.tabs a{white-space:nowrap}
 @media(max-width:600px){header.app .hd:has(nav.inl) .schip{display:none}}
 .card .bd{max-width:100%;white-space:normal;overflow-wrap:anywhere}
 .card h2,.card h3,.card b{overflow-wrap:anywhere}
+
+/* Nom arabe du logo et pied de page commun */
+.ar-brand{font-family:var(--f-ar),Cairo,sans-serif;font-weight:800;letter-spacing:0}
+.sfoot{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 18px;padding:22px 16px calc(22px + env(safe-area-inset-bottom));font-size:12.5px;color:var(--mut);border-top:1px solid rgba(255,255,255,.06);margin-top:30px;text-align:center}
+.sfoot a{color:inherit;text-decoration:none}
+.sfoot a:hover{color:#FFC400;text-decoration:underline}
+.clist{display:grid;gap:10px;padding-inline-start:18px;line-height:1.5}
+.clist a{color:#FFC400}

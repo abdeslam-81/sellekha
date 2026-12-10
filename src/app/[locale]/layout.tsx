@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { notFound } from "next/navigation";
+import { SiteFooter } from "@/components/SiteFooter";
 import { Archivo, Cairo, Inter } from "next/font/google";
 import { ViewTransition } from "react";
 import Script from "next/script";
@@ -40,6 +41,7 @@ export default async function RootLayout({ children, params }: { children: React
     <html lang={locale} dir={dirOf(locale)} suppressHydrationWarning className={`${archivo.variable} ${inter.variable} ${cairo.variable}`}>
       <body>
         <ViewTransition default="sk-page">{children}</ViewTransition>
+        <SiteFooter locale={locale} />
         <Fx />
         <Script id="sk-intro" strategy="beforeInteractive">{INTRO_SCRIPT}</Script>
         <Script id="sk-sw" strategy="afterInteractive">{SW_SCRIPT}</Script>

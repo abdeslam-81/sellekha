@@ -12,7 +12,7 @@ export function Logo({ href }: { href: string }) {
   return (
     <a className="logo" href={href} aria-label="Sellekha">
       <LogoMark />
-      Sellekha
+      {href.split("/")[1] === "ar" ? <span className="ar-brand">سلّكها</span> : "Sellekha"}
     </a>
   );
 }

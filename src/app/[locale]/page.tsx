@@ -58,7 +58,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
       <Intro label={h.loading} />
       <Motion />
       <header className="hhead">
-        <a className="hlogo" href={`/${locale}`} aria-label="Sellekha"><AnimatedLogo /><span>Sellekha</span></a>
+        <a className="hlogo" href={`/${locale}`} aria-label="Sellekha"><AnimatedLogo /><span className={locale === "ar" ? "ar-brand" : undefined}>{locale === "ar" ? "سلّكها" : "Sellekha"}</span></a>
         <div className="end">
           <LangSwitch locale={locale} label={t.common.language} />
           <a className="btn s ghost" href={`/${locale}/connexion`}>{h.login}</a>
@@ -173,7 +173,6 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
         <a className="btn y big glow" href={`/${locale}/inscription?role=magasin`}>{h.register}<span className="arrow" aria-hidden="true">→</span></a>
         <p className="note">{h.free}</p>
       </section>
-      <p className="credits"><a href="/parts/CREDITS.md">Photos : Wikimedia Commons (CC BY / CC BY-SA)</a></p>
     </div>
   );
 }
