@@ -1,4 +1,4 @@
-import type { PGlite } from "@electric-sql/pglite";
+import type { Db } from "./db";
 import bcrypt from "bcryptjs";
 
 /**
@@ -44,7 +44,7 @@ const SALES: S[] = [
   [0, "08:25", 1, "B2C", "cash", "Client comptoir", [["CLIM-0008", 1, 14000]]],
 ];
 
-export async function seedDemoIfEmpty(pg: PGlite) {
+export async function seedDemoIfEmpty(pg: Db) {
   const email = process.env.DEMO_EMAIL?.trim().toLowerCase();
   const pw = process.env.DEMO_PASSWORD;
   if (!email || !pw || pw.length < 8) return;
