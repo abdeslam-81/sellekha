@@ -20,8 +20,6 @@ const ASSEMBLE: [PartKind, number, number, number][] = [
   ["battery", -70, -55, -160], ["plug", 65, -70, 220], ["turbo", 80, 20, 300], ["filter", 40, 75, -200], ["plug", -55, 70, 140], ["battery", -85, 5, -260],
 ];
 
-// Avant le premier affichage : l'écran d'entrée ne joue qu'une fois par visite.
-const INTRO_SCRIPT = `try{if(!sessionStorage.getItem('sk_intro')&&!matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('sk-intro')}catch(e){}`;
 
 function AnimatedLogo() {
   return (
@@ -57,7 +55,6 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
 
   return (
     <div className="home">
-      <script dangerouslySetInnerHTML={{ __html: INTRO_SCRIPT }} />
       <Intro label={h.loading} />
       <Motion />
       <header className="hhead">

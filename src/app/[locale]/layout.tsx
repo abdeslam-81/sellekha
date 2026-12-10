@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { notFound } from "next/navigation";
 import { Archivo, Cairo, Inter } from "next/font/google";
 import { ViewTransition } from "react";
+import Script from "next/script";
 import { dirOf, getDict, isLocale, LOCALES } from "@/lib/i18n";
 import { Fx } from "@/components/Fx";
 import "../globals.css";
@@ -28,6 +29,10 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 
 export const viewport: Viewport = { themeColor: "#16161A", width: "device-width", initialScale: 1 };
 
+// Avant le premier affichage de l'accueil : l'écran d'entrée ne joue qu'une fois par visite.
+const INTRO_SCRIPT = `try{if(location.pathname.split('/').filter(Boolean).length<2&&!sessionStorage.getItem('sk_intro')&&!matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('sk-intro')}catch(e){}`;
+const SW_SCRIPT = `if('serviceWorker' in navigator&&location.hostname!=='localhost'){addEventListener('load',()=>navigator.serviceWorker.register('/sw.js'))}`;
+
 export default async function RootLayout({ children, params }: { children: React.ReactNode; params: Promise<{ locale: string }> }) {
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
@@ -36,11 +41,8 @@ export default async function RootLayout({ children, params }: { children: React
       <body>
         <ViewTransition default="sk-page">{children}</ViewTransition>
         <Fx />
-        <script
-          dangerouslySetInnerHTML={{
-            __html: `if('serviceWorker' in navigator&&location.hostname!=='localhost'){addEventListener('load',()=>navigator.serviceWorker.register('/sw.js'))}`,
-          }}
-        />
+        <Script id="sk-intro" strategy="beforeInteractive">{INTRO_SCRIPT}</Script>
+        <Script id="sk-sw" strategy="afterInteractive">{SW_SCRIPT}</Script>
       </body>
     </html>
   );
